@@ -1,0 +1,6 @@
+{
+  "agent": "coordenador",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  }
+}

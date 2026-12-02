@@ -1,7 +1,7 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
 > Status: **só planejamento**. Nada foi construído ainda.
-> Versão 4 — 02/12/2026. Hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
+> Versão 5 — 02/12/2026. Regras do projeto em `CLAUDE.md` e equipe de 7 agentes em `.claude/agents/` (Fable proibido). Versão 4: hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
 
@@ -346,3 +346,16 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 - **Pix:** teste unitário reproduzindo o exemplo oficial do BACEN; QR lido por app de banco real antes de publicar.
 - **Spike Office (início da Fase 3):** DOCX de 5 páginas com tabela e imagem → PDF no Android e iPhone pelo site publicado no Cloudflare. Conferir que os arquivos vindos do jsDelivr/Hugging Face carregam com COEP ligado (eles enviam CORS). > 60 s ou falha no iPhone → plano B.
 - **Spike IA (início da Fase 4):** Whisper `base` transcrevendo 1 min de áudio do WhatsApp em pt-BR em notebook comum e celular intermediário; medir tempo e memória para decidir modelo padrão.
+
+### Equipe de agentes
+- Regras gerais em `CLAUDE.md`; cada agente em `.claude/agents/<nome>.md` com modelo e esforço próprios.
+- `.claude/settings.json` faz toda sessão neste repositório começar como o `coordenador` (Opus, esforço alto) e põe os agentes auxiliares sem modelo definido no Sonnet. Assim nenhuma sessão cai no Fable por engano.
+- Fase 0: só o coordenador. Fase 1 em diante: até 4 construtores em paralelo, cada um no seu branch isolado; os 2 revisores aprovam antes do PR da fase.
+
+### Registro de decisões
+| Data | Decisão | Motivo |
+|---|---|---|
+| 02/12/2026 | Fable proibido em todos os agentes e sessões | Billing não configurado (pedido do dono). |
+| 02/12/2026 | Coordenador e revisor de qualidade em Opus/alto; construtores e revisor de interface em Sonnet/médio | Decisão e trava de custo valem mais esforço; construção em volume precisa ser rápida e gastar menos limite. |
+| 02/12/2026 | Só o coordenador edita arquivos compartilhados (`tools.ts`, layout, componentes, estilos, configs) | Evita conflito entre construtores trabalhando ao mesmo tempo. |
+| 02/12/2026 | Nenhum push direto na `main`; o dono faz o merge do PR de cada fase | A `main` publica o site sozinha. |
