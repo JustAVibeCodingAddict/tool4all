@@ -23,7 +23,7 @@ export async function run(input: unknown, _o: Record<string, unknown>, onProgres
       let comTexto = 0;
       for (let n = 1; n <= doc.numPages; n++) {
         const { items } = await (await doc.getPage(n)).getTextContent();
-        if (items.map((i) => ('str' in i ? i.str : '')).join('').trim().length > 20) comTexto++;
+        if (items.map((i) => ('str' in i ? i.str : '')).join('').trim().length >= 10) comTexto++;
       }
       if (comTexto === doc.numPages) throw new Error('Este PDF já tem texto: não precisa de OCR. Para copiar o texto, use a ferramenta “Copiar texto do PDF”.');
       for (let n = 1; n <= doc.numPages; n++) {
