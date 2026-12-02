@@ -1,0 +1,21 @@
+// Copia os motores (wasm, modelos, dados) de node_modules para public/motores/<pacote>@<versão>/ antes do build.
+// Ficam fora do git (.gitignore) e são servidos pelo próprio site (CSP connect-src 'self').
+// No código: import { version } from '<pacote>/package.json' e use `/motores/<pacote>@${version}/<arquivo>`.
+// Construtor pede a sua linha num commit "PEDIDO motores: ..."; só o coordenador mantém este arquivo.
+import { cpSync, rmSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const motores = [
+  // { pkg: 'nome-do-pacote', from: 'pasta/dentro/do/pacote', filter: (caminho) => true },
+];
+
+const LIMITE = 25 * 1024 * 1024; // máximo por arquivo no Cloudflare (plano grátis)
+rmSync('public/motores', { recursive: true, force: true });
+for (const { pkg, from = '', filter } of motores) {
+  const { version } = JSON.parse(readFileSync(`node_modules/${pkg}/package.json`, 'utf8'));
+  cpSync(join('node_modules', pkg, from), `public/motores/${pkg}@${version}`, { recursive: true, filter });
+}
+const grandes = [];
+const varrer = (d) => { try { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? varrer(p) : statSync(p).size > LIMITE && grandes.push(p); } } catch {} };
+varrer('public/motores');
+if (grandes.length) { console.error('Arquivo maior que 25 MiB (o Cloudflare recusa):', grandes); process.exit(1); }

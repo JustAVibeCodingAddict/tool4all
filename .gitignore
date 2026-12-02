@@ -7,3 +7,4 @@ playwright-report/
 .dev.vars
 .env
 .claude/worktrees/
+public/motores/

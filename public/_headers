@@ -13,6 +13,10 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Motores copiados por scripts/motores.mjs: a versão está no caminho, então podem ficar 1 ano no cache.
+/motores/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Isolamento (SharedArrayBuffer) só nas páginas que precisam: Office, ffmpeg e a página de teste.
 /teste-isolamento/*
   Cross-Origin-Opener-Policy: same-origin
