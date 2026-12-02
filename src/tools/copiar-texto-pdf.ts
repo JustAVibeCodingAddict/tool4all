@@ -13,7 +13,7 @@ export async function run(input: unknown, _o: Record<string, unknown>, onProgres
     paginas.push(t.trim());
   }
   const texto = paginas.join('\n\n').trim();
-  if (!texto) throw new Error('Este PDF não tem texto para copiar: parece uma foto ou um documento escaneado. Para esse caso vai ser preciso o “Ler texto de PDF escaneado (OCR)”, em breve.');
+  if (!texto) throw new Error('Este PDF não tem texto para copiar: parece uma foto ou um documento escaneado. Para esse caso use a ferramenta “Ler texto de escaneado (OCR)”.');
   onProgress(1, 'Pronto!');
   return [{ name: `${semExt(file.name)}.txt`, blob: new Blob([texto], { type: 'text/plain;charset=utf-8' }) }];
 }
