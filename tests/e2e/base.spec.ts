@@ -1,12 +1,4 @@
-import { test, expect } from '@playwright/test';
-
-// Nenhum pedido pode sair para fora do site (trava de privacidade).
-test.beforeEach(async ({ page, baseURL }) => {
-  page.on('request', (r) => {
-    const u = r.url();
-    if (!u.startsWith(baseURL!) && !u.startsWith('blob:') && !u.startsWith('data:')) throw new Error(`Pedido para fora do site: ${u}`);
-  });
-});
+import { test, expect } from './privacidade';
 
 test('início: busca acha ferramenta pelo jeito popular de escrever', async ({ page }) => {
   await page.goto('/');
@@ -53,6 +45,7 @@ test('página-modelo: escolher, ajustar, baixar (com ferramenta de exemplo no wo
   const link = page.getByRole('link', { name: /Baixar exemplo_convertido\.txt/ });
   await expect(link).toBeVisible();
   await expect(page.getByText('Pronto! Seu arquivo está pronto para baixar.')).toBeFocused();
+  await expect(page.getByLabel('Texto de exemplo_convertido.txt')).toHaveValue('OLÁ MUNDO\n');
   const download = await Promise.all([page.waitForEvent('download'), link.click()]).then(([d]) => d);
   const text = await (await download.createReadStream()).toArray();
   expect(Buffer.concat(text).toString()).toBe('OLÁ MUNDO\n');

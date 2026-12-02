@@ -148,10 +148,29 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
         const out = await (cfg.mainThread ? runMain : runWorker)(cfg.id, input, opts, onProgress);
         urls.splice(0).forEach(URL.revokeObjectURL);
         const antes = files.length === 1 && out.length === 1 ? files[0].size : 0;
-        $('[data-saidas]').replaceChildren(...out.map(({ name, blob }) => {
+        const items = await Promise.all(out.map(async ({ name, blob }) => {
           const li = document.createElement('li');
           const a = document.createElement('a');
           const url = URL.createObjectURL(blob); urls.push(url);
+          // Prévia: imagem aparece; texto curto (Pix copia e cola, QR lido, texto do PDF) aparece com "Copiar".
+          if (blob.type.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.src = url; img.alt = `Prévia de ${name}`; img.className = 'previa';
+            li.append(img);
+          } else if (blob.type.startsWith('text/plain') && blob.size < 200_000) {
+            const id = `saida-${urls.length}`;
+            const label = document.createElement('label');
+            label.htmlFor = id; label.textContent = `Texto de ${name}`;
+            const ta = document.createElement('textarea');
+            ta.id = id; ta.readOnly = true; ta.value = await blob.text();
+            const copiar = document.createElement('button');
+            copiar.type = 'button'; copiar.className = 'btn secondary'; copiar.textContent = 'Copiar texto';
+            copiar.addEventListener('click', async () => {
+              try { await navigator.clipboard.writeText(ta.value); copiar.textContent = 'Copiado!'; }
+              catch { ta.select(); copiar.textContent = 'Selecionado: use Ctrl+C ou "Copiar" do celular'; }
+            });
+            li.append(label, ta, copiar);
+          }
           a.href = url; a.download = name; a.className = 'btn';
           a.textContent = `Baixar ${name} (${mb(blob.size)})`;
           li.append(a);
@@ -162,6 +181,7 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
           }
           return li;
         }));
+        $('[data-saidas]').replaceChildren(...items);
         prog.hidden = true; rotulo.textContent = ''; pronto.hidden = false;
         $('[data-ok]').focus();
       } catch (e) {
@@ -205,4 +225,8 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
   .saidas { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
   .saidas :global(a) { overflow-wrap: anywhere; text-align: center; }
   .saidas :global(p) { margin: .3rem 0 0; }
+  .saidas :global(li) { display: grid; gap: .5rem; justify-items: start; }
+  .saidas :global(label) { font-weight: 700; }
+  .saidas :global(textarea) { min-height: 6em; }
+  .saidas :global(.previa) { max-width: min(100%, 22rem); max-height: 22rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 </style>
