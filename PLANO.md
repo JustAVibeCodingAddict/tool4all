@@ -351,7 +351,7 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 ### Equipe de agentes
 - Regras gerais em `CLAUDE.md`; cada agente em `.claude/agents/<nome>.md` com modelo e esforço próprios.
 - `.claude/settings.json` faz toda sessão neste repositório começar como o `coordenador` (Opus, esforço alto) e põe os agentes auxiliares sem modelo definido no Sonnet. Assim nenhuma sessão cai no Fable por engano.
-- Fase 0: só o coordenador. Fase 1 em diante: até 4 construtores em paralelo, cada um no seu branch isolado; os 2 revisores aprovam antes do PR da fase.
+- Fase 0: só o coordenador. Fase 1 em diante: até 4 construtores em paralelo, cada um no seu branch isolado; os 2 revisores aprovam antes de a fase ir para a `main`.
 
 ### Registro de decisões
 | Data | Decisão | Motivo |
@@ -359,6 +359,6 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Fable proibido em todos os agentes e sessões | Billing não configurado (pedido do dono). |
 | 02/12/2026 | Coordenador e revisor de qualidade em Opus/alto; construtores e revisor de interface em Sonnet/médio | Decisão e trava de custo valem mais esforço; construção em volume precisa ser rápida e gastar menos limite. |
 | 02/12/2026 | Só o coordenador edita arquivos compartilhados (`tools.ts`, layout, componentes, estilos, configs) | Evita conflito entre construtores trabalhando ao mesmo tempo. |
-| 02/12/2026 | Nenhum push direto na `main`; o dono faz o merge do PR de cada fase | A `main` publica o site sozinha. |
+| 02/12/2026 | Mexer direto na `main` é permitido; o coordenador envia cada fase depois do build, dos testes e dos dois revisores | Autorização do dono; a `main` publica o site sozinha, então a trava são os testes e as revisões. |
 | 02/12/2026 | Proibido ligar Workers Caching e `run_worker_first` no Cloudflare | Fariam as visitas contarem na cota diária do plano grátis (documentação de preços do Workers). |
 | 02/12/2026 | Conectores do Cloudflare e do Hugging Face ligados; o do Cloudflare só é usado para conferir publicação e ler documentação | Ligar o GitHub ao Cloudflare exige autorização do dono no painel; criar KV/D1/R2 pelo conector é proibido. |

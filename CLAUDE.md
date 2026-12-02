@@ -15,7 +15,7 @@ Leia o `PLANO.md` antes de qualquer trabalho. Ele é a fonte da verdade: catálo
    - Na dúvida se algo pode cobrar: **pare e pergunte ao dono antes**.
 3. **O arquivo da pessoa nunca sai do aparelho.** Todo processamento no navegador. Nenhum `fetch` levando arquivo, texto ou chave Pix do usuário. Sem analytics, sem cookies. A rede só serve para baixar o próprio site e os motores.
 4. **Nunca peça senha, token ou chave no chat.** Se precisar de uma chave (ex.: Hugging Face), explique ao dono como colocá-la em GitHub → Settings → Secrets.
-5. **Nunca faça push direto na `main`.** A `main` publica o site sozinha. Todo trabalho vai num branch com PR; o dono aprova o merge.
+5. **Mexer direto na `main` é permitido** (autorizado pelo dono em 02/12/2026), mas a `main` publica o site sozinha: só vai para ela o que passou no build e nos testes. Construtores não mandam para a `main`; quem junta e envia é o coordenador, depois do "aprovado" dos dois revisores. Mudanças só de texto e regras (`PLANO.md`, `CLAUDE.md`, `.claude/`) podem ir direto.
 6. **Fora do escopo, sempre:** calculadoras e contadores, baixar vídeo de YouTube/Instagram, remover marca d'água de conteúdo alheio, clonar voz, trocar rosto, IA que precise de servidor. Lista completa no `PLANO.md`.
 
 ## 2. Como falar com o dono
@@ -29,7 +29,7 @@ Leia o `PLANO.md` antes de qualquer trabalho. Ele é a fonte da verdade: catálo
 
 | Agente | Modelo / esforço | Papel |
 |---|---|---|
-| `coordenador` | opus / alto | Gerente. Divide cada fase em tarefas, distribui, junta o trabalho e abre o PR da fase. Faz a Fase 0 sozinho. |
+| `coordenador` | opus / alto | Gerente. Divide cada fase em tarefas, distribui, junta o trabalho e manda a fase para a `main`. Faz a Fase 0 sozinho. |
 | `construtor-pdf` | sonnet / médio | Categorias 1–5 do catálogo (PDF, diminuir PDF, Office, OCR, senhas). |
 | `construtor-imagens` | sonnet / médio | Categoria 6 (fotos) e "diminuir/mudar tamanho da foto". |
 | `construtor-audio-video` | sonnet / médio | Categorias 7–8 (áudio e vídeo) e "diminuir vídeo". |
