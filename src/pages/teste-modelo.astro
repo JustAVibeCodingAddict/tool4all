@@ -8,6 +8,9 @@ import ToolRunner from '../components/ToolRunner.astro';
     <h1>Teste da página-modelo</h1>
     <ToolRunner tool={{ id: 'exemplo', input: 'files', accept: [], weight: 'leve', options: [
       { id: 'caixa', label: 'Letras', type: 'select', default: 'maiusculas', choices: [{ value: 'maiusculas', label: 'MAIÚSCULAS' }, { value: 'minusculas', label: 'minúsculas' }] },
+      { id: 'modo', label: 'Modo', type: 'select', default: 'simples', choices: [{ value: 'simples', label: 'Simples' }, { value: 'avancado', label: 'Avançado' }] },
+      { id: 'extra', label: 'Texto extra', type: 'text', required: true, showIf: { field: 'modo', values: ['avancado'] } },
+      { id: 'anexo', label: 'Anexo (opcional)', type: 'file', accept: 'image/*' },
     ] }} />
   </div>
 </Base>

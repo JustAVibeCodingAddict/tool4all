@@ -1,4 +1,5 @@
 import { test, expect } from './privacidade';
+import { tools } from '../../src/data/tools';
 
 test('início: busca acha ferramenta pelo jeito popular de escrever', async ({ page }) => {
   await page.goto('/');
@@ -81,7 +82,8 @@ test('sem rolagem para o lado e sem erro no console', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  for (const url of ['/', '/juntar-pdf/', '/categoria/fotos/', '/privacidade/', '/teste-modelo/']) {
+  const prontas = tools.filter((t) => t.ready).map((t) => `/${t.id}/`);
+  for (const url of ['/', '/juntar-pdf/', '/categoria/fotos/', '/privacidade/', '/teste-modelo/', ...prontas]) {
     await page.goto(url);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, url).toBeLessThanOrEqual(0);
@@ -116,4 +118,15 @@ test('mapa do site lista as ferramentas e não as páginas de teste', async ({ r
   expect(xml).toContain('/juntar-pdf/</loc>');
   expect(xml).toContain('/categoria/fotos/</loc>');
   expect(xml).not.toContain('teste-');
+});
+
+test('página-modelo: campo condicional só aparece (e só é exigido) na escolha certa', async ({ page }) => {
+  await page.goto('/teste-modelo/');
+  await expect(page.getByLabel('Texto extra')).toBeHidden();
+  await expect(page.getByLabel('Anexo (opcional)')).toBeVisible();
+  await page.locator('#entrada').setInputFiles('tests/fixtures/exemplo.txt');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByText('Pronto! Seu arquivo está pronto para baixar.')).toBeVisible();
+  await page.getByLabel('Modo').selectOption('avancado');
+  await expect(page.getByLabel('Texto extra')).toBeVisible();
 });

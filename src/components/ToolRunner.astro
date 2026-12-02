@@ -128,10 +128,25 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
     // Enter num campo = apertar o botão principal (sem recarregar a página).
     for (const f of root.querySelectorAll('form[data-campos]')) f.addEventListener('submit', (e) => { e.preventDefault(); iniciar.click(); });
 
+    // Campos que só valem para certa escolha (showIf): escondidos e desligados (não validam nem são enviados ao run).
+    const condicionais = [...root.querySelectorAll<HTMLElement>('[data-show-if]')];
+    const atualizar = () => {
+      for (const el of condicionais) {
+        const { field, values } = JSON.parse(el.dataset.showIf!);
+        const ctl = root.querySelector<HTMLInputElement>(`[data-campos] [name="${field}"]`);
+        const v = ctl?.type === 'checkbox' ? String(ctl.checked) : ctl?.value ?? '';
+        const on = values.includes(v);
+        el.hidden = !on;
+        el.querySelectorAll<HTMLInputElement>('[name]').forEach((c) => (c.disabled = !on));
+      }
+    };
+    if (condicionais.length) { root.addEventListener('change', atualizar); atualizar(); }
+
     const options = () => {
       const o: Record<string, unknown> = {};
       for (const el of root.querySelectorAll<HTMLInputElement>('[data-campos] [name]')) {
-        o[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
+        if (el.disabled) continue;
+        o[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.type === 'file' ? el.files?.[0] : el.value;
       }
       return o;
     };
@@ -151,7 +166,9 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
         const input = cfg.input === 'form' ? opts : files;
         const out = await (cfg.mainThread ? runMain : runWorker)(cfg.id, input, opts, onProgress);
         urls.splice(0).forEach(URL.revokeObjectURL);
-        const antes = files.length === 1 && out.length === 1 ? files[0].size : 0;
+        // "Antes → depois" só quando é o mesmo tipo de arquivo (ex.: foto menor), não em conversões (Excel → CSV).
+        const mesmo = files.length === 1 && out.length === 1 && files[0].type && files[0].type === out[0].blob.type;
+        const antes = mesmo ? files[0].size : 0;
         const items = await Promise.all(out.map(async ({ name, blob }) => {
           const li = document.createElement('li');
           const a = document.createElement('a');

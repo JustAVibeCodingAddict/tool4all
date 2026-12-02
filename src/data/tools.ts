@@ -8,7 +8,9 @@ export type Weight = 'leve' | 'medio' | 'pesado';
 export interface Field {
   id: string;
   label: string;
-  type: 'select' | 'number' | 'text' | 'textarea' | 'checkbox' | 'color';
+  type: 'select' | 'number' | 'text' | 'textarea' | 'checkbox' | 'color' | 'file';
+  accept?: string;       // só para type 'file' (ex.: 'image/*'); o run recebe um File (ou undefined)
+  showIf?: { field: string; values: string[] }; // só aparece quando o campo `field` vale um destes
   choices?: { value: string; label: string }[];
   default?: string | number | boolean;
   help?: string;

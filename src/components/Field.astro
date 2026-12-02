@@ -7,7 +7,7 @@ const id = `op-${f.id}`;
 const help = f.help ? `${id}-ajuda` : undefined;
 const common = { id, name: f.id, required: f.required, 'aria-describedby': help };
 ---
-<div class="field">
+<div class="field" data-show-if={f.showIf ? JSON.stringify(f.showIf) : undefined}>
   {f.type === 'checkbox' ? (
     <label class="check"><input type="checkbox" {...common} checked={!!f.default} /> {f.label}</label>
   ) : (
@@ -20,10 +20,12 @@ const common = { id, name: f.id, required: f.required, 'aria-describedby': help 
   {(f.type === 'text' || f.type === 'number' || f.type === 'color') && (
     <input type={f.type} {...common} value={f.default as string | number | undefined} min={f.min} max={f.max} step={f.step} />
   )}
+  {f.type === 'file' && <input type="file" {...common} accept={f.accept} />}
   {help && <p class="help" id={help}>{f.help}</p>}
 </div>
 
 <style>
   .check { display: flex; align-items: center; gap: .6rem; min-height: var(--tap); font-weight: 700; }
+  input[type='file'] { font: inherit; min-height: var(--tap); width: 100%; min-width: 0; }
   input[type='color'] { width: 6rem; height: var(--tap); padding: .2rem; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
 </style>
