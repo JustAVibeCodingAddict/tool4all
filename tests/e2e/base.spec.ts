@@ -83,7 +83,7 @@ test('sem rolagem para o lado e sem erro no console', async ({ page }) => {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   const prontas = tools.filter((t) => t.ready).map((t) => `/${t.id}/`);
-  for (const url of ['/', '/diminuir-pdf/', '/categoria/fotos/', '/privacidade/', '/teste-modelo/', ...prontas]) {
+  for (const url of ['/', '/diminuir-pdf/', '/categoria/fotos/', '/privacidade/', '/licencas/', '/teste-modelo/', ...prontas]) {
     await page.goto(url);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, url).toBeLessThanOrEqual(0);
