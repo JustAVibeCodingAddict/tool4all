@@ -1,0 +1,134 @@
+---
+import ToolLayout from '../layouts/Tool.astro';
+import DropZone from '../components/DropZone.astro';
+import { toolById } from '../data/tools';
+import '../lib/pdf-pagina.css';
+---
+<ToolLayout tool={toolById('organizar-pdf')!}>
+  <div class="pp" data-organizar>
+    <ol class="passos">
+      <li class="passo">
+        <h2><span class="num" aria-hidden="true">1</span> Escolha o arquivo</h2>
+        <DropZone id="entrada" accept=".pdf,application/pdf" title="Solte o PDF aqui" hint="Seu arquivo fica no seu aparelho. Nada é enviado." />
+        <p class="nome-arquivo" data-nome></p>
+      </li>
+      <li class="passo" data-passo2 hidden>
+        <h2><span class="num" aria-hidden="true">2</span> Arrume as páginas</h2>
+        <p class="soft">Use os botões de cada página. A ordem final é a que você vê aqui, de cima para baixo.</p>
+        <p class="soft" data-carregando aria-live="polite"></p>
+        <p class="sr-only" role="status" data-aviso></p>
+        <ol class="paginas" data-lista></ol>
+      </li>
+      <li class="passo" data-passo3 hidden>
+        <h2><span class="num" aria-hidden="true">3</span> Faça e baixe</h2>
+        <button class="btn" type="button" data-iniciar>Salvar PDF organizado</button>
+        <div data-saida></div>
+      </li>
+    </ol>
+  </div>
+</ToolLayout>
+
+<script>
+  import { prepararSaida, miniatura } from '../lib/pdf-pagina';
+  import { abrirComPdfjs } from '../lib/pdf-pdfjs';
+
+  type Item = { i: number; giro: number; apagada: boolean; li: HTMLLIElement };
+  const root = document.querySelector<HTMLElement>('[data-organizar]')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const saida = prepararSaida($('[data-saida]'), $<HTMLButtonElement>('[data-iniciar]'));
+  let file: File | null = null;
+  let itens: Item[] = [];
+  let versao = 0;
+
+  const aviso = (t: string) => { $('[data-aviso]').textContent = t; };
+  const mini = (txt: string, acao: string, rotulo: string) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mini'; b.textContent = txt; b.dataset.acao = acao; b.setAttribute('aria-label', rotulo);
+    return b;
+  };
+
+  // Refaz os botões e a ordem sem recriar as miniaturas; devolve o foco ao botão usado.
+  function desenhar(foco?: { item: Item; acao: string }) {
+    $('[data-lista]').replaceChildren(...itens.map((it) => it.li));
+    itens.forEach((it, k) => {
+      const n = it.i + 1;
+      it.li.classList.toggle('apagada', it.apagada);
+      it.li.querySelector('.legenda')!.textContent = `Posição ${k + 1} (era a página ${n})${it.apagada ? ' · será apagada' : ''}`;
+      const q = (a: string) => it.li.querySelector<HTMLButtonElement>(`[data-acao=${a}]`)!;
+      q('subir').disabled = k === 0; q('descer').disabled = k === itens.length - 1;
+      q('apagar').textContent = it.apagada ? 'Restaurar' : 'Apagar';
+      q('apagar').setAttribute('aria-label', `${it.apagada ? 'Restaurar' : 'Apagar'} a página ${n}`);
+      it.li.querySelector<HTMLElement>('.caixa canvas')?.style.setProperty('transform', `rotate(${it.giro}deg)`);
+    });
+    if (foco) {
+      const b = foco.item.li.querySelector<HTMLButtonElement>(`[data-acao=${foco.acao}]`);
+      (b && !b.disabled ? b : foco.item.li.querySelector<HTMLButtonElement>('[data-acao=girar]'))?.focus();
+    }
+  }
+
+  function mover(it: Item, d: number, acao: string) {
+    const k = itens.indexOf(it);
+    [itens[k], itens[k + d]] = [itens[k + d], itens[k]];
+    desenhar({ item: it, acao });
+    aviso(`Página ${it.i + 1} agora está na posição ${k + d + 1} de ${itens.length}.`);
+  }
+
+  function criarItem(i: number): Item {
+    const li = document.createElement('li');
+    li.className = 'cartao';
+    li.innerHTML = '<div class="caixa" aria-hidden="true"></div><p class="legenda"></p><div class="botoes"></div>';
+    const it: Item = { i, giro: 0, apagada: false, li };
+    const botoes = li.querySelector('.botoes')!;
+    const girar = mini('↻ Girar', 'girar', `Girar a página ${i + 1} para a direita`);
+    girar.addEventListener('click', () => { it.giro = (it.giro + 90) % 360; desenhar({ item: it, acao: 'girar' }); aviso(`Página ${i + 1} girada: ${it.giro} graus.`); });
+    const apagar = mini('Apagar', 'apagar', '');
+    apagar.addEventListener('click', () => { it.apagada = !it.apagada; desenhar({ item: it, acao: 'apagar' }); aviso(`Página ${i + 1} ${it.apagada ? 'será apagada' : 'restaurada'}.`); });
+    const subir = mini('↑ Subir', 'subir', `Subir a página ${i + 1}`);
+    subir.addEventListener('click', () => mover(it, -1, 'subir'));
+    const descer = mini('↓ Descer', 'descer', `Descer a página ${i + 1}`);
+    descer.addEventListener('click', () => mover(it, 1, 'descer'));
+    botoes.append(girar, apagar, subir, descer);
+    return it;
+  }
+
+  root.addEventListener('arquivos', async (e) => {
+    file = (e as CustomEvent<File[]>).detail[0];
+    const minha = ++versao;
+    saida.limpar();
+    $('[data-nome]').textContent = file.name;
+    $('[data-passo2]').hidden = $('[data-passo3]').hidden = true;
+    try {
+      const doc = await abrirComPdfjs(file);
+      if (minha !== versao) return;
+      itens = Array.from({ length: doc.numPages }, (_, i) => criarItem(i));
+      desenhar();
+      $('[data-passo2]').hidden = $('[data-passo3]').hidden = false;
+      for (const it of itens) {
+        if (minha !== versao) return;
+        $('[data-carregando]').textContent = `Carregando miniaturas: ${it.i + 1} de ${itens.length}…`;
+        try { it.li.querySelector('.caixa')!.append((await miniatura(doc, it.i + 1, 170)).canvas); desenhar(); } catch { /* miniatura falhou: os botões continuam funcionando */ }
+      }
+      $('[data-carregando]').textContent = '';
+    } catch (err) {
+      file = null; itens = [];
+      saida.erro(err instanceof Error ? err.message : 'Não consegui abrir este PDF.');
+    }
+  });
+
+  $('[data-iniciar]').addEventListener('click', () => {
+    if (!file) { saida.erro('Escolha um arquivo primeiro (passo 1).'); return; }
+    const f = file;
+    const paginas = itens.filter((it) => !it.apagada).map(({ i, giro }) => ({ i, giro }));
+    saida.rodar(async (p) => (await import('../tools/organizar-pdf')).run({ file: f, paginas }, {}, p));
+  });
+</script>
+
+<style>
+  .paginas { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+  .paginas :global(.cartao) { display: grid; gap: .5rem; justify-items: center; padding: .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .paginas :global(.cartao.apagada) { opacity: .55; border-style: dashed; }
+  .paginas :global(.caixa) { width: 100%; height: 12.5rem; display: grid; place-items: center; overflow: hidden; background: var(--line); border-radius: 8px; }
+  .paginas :global(.caixa canvas) { max-width: 10.5rem; max-height: 10.5rem; width: auto !important; height: auto !important; box-shadow: var(--shadow-paper); transition: transform .2s; }
+  .paginas :global(.legenda) { margin: 0; font-size: .92em; text-align: center; }
+  .paginas :global(.botoes) { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+</style>
