@@ -52,6 +52,8 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
 </div>
 
 <script>
+  import { pegar } from '../lib/levar-arquivo';
+
   type Cfg = { id: string; input: 'file' | 'files' | 'form'; mainThread: boolean; weight: string };
   type Out = { name: string; blob: Blob }[];
   type Progress = (fraction: number, label: string) => void;
@@ -120,6 +122,8 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
       erro.textContent = '';
       drawFiles();
     });
+    // Arquivo trazido da página inicial ("solte um arquivo").
+    if (cfg.input !== 'form') pegar().then((f) => { if (f.length) root.dispatchEvent(new CustomEvent('arquivos', { detail: f })); });
 
     // Enter num campo = apertar o botão principal (sem recarregar a página).
     for (const f of root.querySelectorAll('form[data-campos]')) f.addEventListener('submit', (e) => { e.preventDefault(); iniciar.click(); });

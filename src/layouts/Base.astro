@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = title.includes('Arquivo Livre') ? title : `${title} | Arquivo Livre`;
 ---
 <!doctype html>
@@ -19,6 +20,8 @@ const fullTitle = title.includes('Arquivo Livre') ? title : `${title} | Arquivo 
     <meta property="og:site_name" content="Arquivo Livre" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#FBF8F3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#16181B" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

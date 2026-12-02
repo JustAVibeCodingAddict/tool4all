@@ -6,7 +6,7 @@ interface Props { tool: Tool; tag?: 'li' | 'div' }
 const { tool, tag: Tag = 'li' } = Astro.props;
 const weightIcon = { leve: 'Feather', medio: 'Package', pesado: 'HardDriveDownload' }[tool.weight];
 ---
-<Tag class="card" data-id={tool.id} style={`--c: var(--t-${tool.kind})`}>
+<Tag class="card" data-id={tool.id} data-pronta={String(tool.ready)} style={`--c: var(--t-${tool.kind})`}>
   <a href={`/${tool.id}/`}>
     <span class="kind">{kindLabel[tool.kind]}</span>
     <span class="name">{tool.name}</span>

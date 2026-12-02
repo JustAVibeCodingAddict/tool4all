@@ -65,6 +65,7 @@ const mais = popular.map((id) => toolById(id)!);
 <script>
   import { tools, kindLabel } from '../data/tools';
   import { searchTools, toolsForFile } from '../lib/search';
+  import { guardar } from '../lib/levar-arquivo';
 
   const tpl = document.getElementById('cartoes') as HTMLTemplateElement;
   const card = (id: string) => tpl.content.querySelector(`[data-id="${id}"]`)!.cloneNode(true);
@@ -97,6 +98,15 @@ const mais = popular.map((id) => toolById(id)!);
   if (q0) { input.value = q0; show(); }
 
   // Solte um arquivo: só olha nome e tipo; o arquivo não sai do aparelho.
+  // Ao escolher uma ferramenta pronta, o arquivo vai junto (guardado só no navegador).
+  let ultimo: File | null = null;
+  document.getElementById('solte-lista')!.addEventListener('click', async (e) => {
+    const a = (e.target as Element).closest('a');
+    if (!a || !ultimo || a.closest('[data-pronta="false"]')) return;
+    e.preventDefault();
+    try { await guardar([ultimo]); } catch {}
+    location.href = a.href;
+  });
   const mb = (n: number) => (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
   document.getElementById('solte')!.addEventListener('arquivos', (e) => {
     const file = (e as CustomEvent<File[]>).detail[0];
@@ -107,6 +117,7 @@ const mais = popular.map((id) => toolById(id)!);
     const tipo = found[0] && found[0].id !== 'criar-zip' ? kindLabel[found[0].kind] + ', ' : '';
     title.textContent = `Com “${file.name}” (${tipo}${mb(file.size)}) você pode:`;
     document.getElementById('solte-lista')!.replaceChildren(...found.map((t) => card(t.id)));
+    ultimo = file;
     document.getElementById('solte-status')!.textContent = `${plural(found.length)} para este arquivo.`;
     title.focus();
   });

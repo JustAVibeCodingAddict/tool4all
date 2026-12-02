@@ -110,3 +110,10 @@ test.describe('sem JavaScript', () => {
     expect(urls.filter((u) => u.includes('?'))).toEqual([]);
   });
 });
+
+test('mapa do site lista as ferramentas e não as páginas de teste', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text();
+  expect(xml).toContain('/juntar-pdf/</loc>');
+  expect(xml).toContain('/categoria/fotos/</loc>');
+  expect(xml).not.toContain('teste-');
+});
