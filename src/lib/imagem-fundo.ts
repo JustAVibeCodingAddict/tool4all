@@ -8,7 +8,7 @@ const ORT = '1.21.0'; // versão do onnxruntime-web instalada (o .mjs e o .wasm 
 const LADO = 1024; // tamanho que o modelo espera
 const mb = (n: number) => Math.round(n / 1e6);
 
-let sessao: Promise<import('onnxruntime-web').InferenceSession> | null = null;
+let sessao: Promise<import('onnxruntime-web/wasm').InferenceSession> | null = null;
 
 async function baixar(url: string, aoAndar: (bytes: number) => void): Promise<Blob> {
   const r = await fetch(url);
@@ -38,7 +38,7 @@ function abrirSessao(onProgress: Progresso) {
       Promise.all(res.chunks.map((c) => baixar(`${dados}${c.hash}`, andou))).then((p) => new Blob(p).arrayBuffer()),
       baixar(`${ortDir}ort-wasm-simd-threaded.wasm`, andou),
     ]);
-    const ort = await import('onnxruntime-web');
+    const ort = await import('onnxruntime-web/wasm');
     // O .mjs vai pela URL do site (o CSP não deixa importar de blob:); o .wasm pode ir de blob.
     ort.env.wasm.wasmPaths = { mjs: `${ortDir}ort-wasm-simd-threaded.mjs`, wasm: URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' })) };
     ort.env.wasm.numThreads = crossOriginIsolated ? navigator.hardwareConcurrency || 4 : 1;
@@ -53,7 +53,7 @@ export async function removerFundo(foto: Blob, onProgress: Progresso): Promise<B
     console.error('removerFundo', e);
     throw new Error(e instanceof Error && e.message.startsWith('Não consegui') ? e.message : 'Não consegui carregar o motor que tira o fundo. Confira a conexão, ou tente com outro navegador.');
   }
-  const ort = await import('onnxruntime-web');
+  const ort = await import('onnxruntime-web/wasm');
   onProgress(0.62, 'Lendo a foto…');
   const bmp = await createImageBitmap(foto);
   const { width: W, height: H } = bmp;

@@ -4,9 +4,9 @@
 import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 
-const ler = (p: string) => readFileSync(`${process.cwd()}/node_modules/${p}`, "utf8"); // o build roda na raiz do projeto
+const ler = (p: string) => readFileSync(p.startsWith('./') ? p : `${process.cwd()}/node_modules/${p}`, "utf8"); // o build roda na raiz do projeto; "./" = texto guardado em src/data/licencas
 const versao = (pkg: string) => JSON.parse(ler(`${pkg}/package.json`)).version as string;
-type Peca = { nome: string; pkg: string; licenca: string; uso: string; fonte: string; arquivos: string[]; nota?: string };
+type Peca = { nome: string; pkg: string; versao?: string; licenca: string; uso: string; fonte: string; arquivos: string[]; nota?: string };
 const pecas: Peca[] = [
   { nome: 'pdf-lib', pkg: 'pdf-lib', licenca: 'MIT', uso: 'criar e editar PDF', fonte: 'https://github.com/Hopding/pdf-lib', arquivos: ['pdf-lib/LICENSE.md'] },
   { nome: 'PDF.js', pkg: 'pdfjs-dist', licenca: 'Apache-2.0', uso: 'ler e desenhar PDF', fonte: 'https://github.com/mozilla/pdf.js', arquivos: ['pdfjs-dist/LICENSE'] },
@@ -19,11 +19,15 @@ const pecas: Peca[] = [
   { nome: 'Ghostscript (ghostscript-wasm)', pkg: '@jspawn/ghostscript-wasm', licenca: 'AGPL-3.0', uso: 'diminuir PDF', fonte: 'https://github.com/jsscheller/ghostscript-wasm', arquivos: ['@jspawn/ghostscript-wasm/LICENSE'], nota: 'Ghostscript da Artifex (https://ghostscript.com), AGPL-3.0.' },
   { nome: 'qpdf-wasm (com qpdf)', pkg: '@neslinesli93/qpdf-wasm', licenca: 'ISC (qpdf: Apache-2.0)', uso: 'colocar e tirar senha do PDF', fonte: 'https://github.com/neslinesli93/qpdf-wasm', arquivos: ['@neslinesli93/qpdf-wasm/LICENSE'], nota: 'Usa o qpdf (https://github.com/qpdf/qpdf), Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0' },
   { nome: 'Tesseract.js', pkg: 'tesseract.js', licenca: 'Apache-2.0', uso: 'ler texto de documento escaneado', fonte: 'https://github.com/naptha/tesseract.js', arquivos: ['tesseract.js/LICENSE.md'] },
-  { nome: 'Tesseract.js core (com Tesseract OCR)', pkg: 'tesseract.js-core', licenca: 'Apache-2.0', uso: 'ler texto de documento escaneado', fonte: 'https://github.com/naptha/tesseract.js-core', arquivos: ['tesseract.js-core/LICENSE'], nota: 'Motor Tesseract OCR (https://github.com/tesseract-ocr/tesseract), Apache-2.0.' },
+  { nome: 'Tesseract.js core (com Tesseract OCR)', pkg: 'tesseract.js-core', licenca: 'Apache-2.0', uso: 'ler texto de documento escaneado', fonte: 'https://github.com/naptha/tesseract.js-core', arquivos: ['tesseract.js-core/LICENSE'], nota: 'Motor Tesseract OCR (https://github.com/tesseract-ocr/tesseract), Apache-2.0, com Leptonica (http://leptonica.org, BSD-2-Clause) e bibliotecas de imagem libpng, libjpeg, zlib e outras, cada uma com sua licença livre.' },
   { nome: 'Dados de português do Tesseract', pkg: '@tesseract.js-data/por', licenca: 'Apache-2.0', uso: 'reconhecer o português', fonte: 'https://github.com/tesseract-ocr/tessdata_best', arquivos: [], nota: 'Modelo por.traineddata do tessdata_best, Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0' },
   { nome: 'background-removal (modelo da IMG.LY)', pkg: '@imgly/background-removal-data', licenca: 'AGPL-3.0', uso: 'remover fundo e foto 3x4 (só o modelo; o recorte é código nosso)', fonte: 'https://github.com/imgly/background-removal-js', arquivos: ['@imgly/background-removal-data/LICENSE.md'], nota: 'Modelo baseado no IS-Net/DIS (https://github.com/xuebinqin/DIS), Apache-2.0.' },
-  { nome: 'ONNX Runtime Web', pkg: 'onnxruntime-web', licenca: 'MIT', uso: 'rodar o modelo de IA no aparelho', fonte: 'https://github.com/microsoft/onnxruntime', arquivos: [], nota: 'Licença MIT: https://github.com/microsoft/onnxruntime/blob/main/LICENSE' },
-  { nome: 'libarchive.js (com libarchive e Comlink)', pkg: 'libarchive.js', licenca: 'MIT (libarchive: BSD-2-Clause; Comlink: Apache-2.0)', uso: 'abrir RAR, 7z e TAR', fonte: 'https://github.com/nika-begiashvili/libarchivejs', arquivos: ['libarchive.js/LICENSE'], nota: 'Usa libarchive (https://github.com/libarchive/libarchive), BSD-2-Clause, e Comlink (https://github.com/GoogleChromeLabs/comlink), Apache-2.0.' },
+  { nome: 'ONNX Runtime Web', pkg: 'onnxruntime-web', licenca: 'MIT', uso: 'rodar o modelo de IA no aparelho', fonte: 'https://github.com/microsoft/onnxruntime', arquivos: [], nota: 'Licença MIT: https://github.com/microsoft/onnxruntime/blob/main/LICENSE — avisos de terceiros: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt' },
+  { nome: 'libarchive.js (com libarchive e Comlink)', pkg: 'libarchive.js', licenca: 'MIT (libarchive: BSD-2-Clause; Comlink: Apache-2.0)', uso: 'abrir RAR, 7z e TAR', fonte: 'https://github.com/nika-begiashvili/libarchivejs', arquivos: ['libarchive.js/LICENSE'], nota: 'Usa libarchive (https://github.com/libarchive/libarchive), BSD-2-Clause, e Comlink (https://github.com/GoogleChromeLabs/comlink), Apache-2.0. O motor (libarchive.wasm) roda num programa separado (Web Worker) e traz dentro o libarchive, o OpenSSL 1.0.2s, o bzip2 1.0.8, o zlib 1.3 e o xz 5.2.11, listados logo abaixo.' },
+  { nome: 'OpenSSL (dentro do libarchive.wasm)', pkg: 'libarchive.js', versao: '1.0.2s', licenca: 'OpenSSL e SSLeay', uso: 'decifrar partes de arquivos compactados', fonte: 'https://www.openssl.org/source/', arquivos: ['./src/data/licencas/libarchive-e-openssl.txt'], nota: 'This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (http://www.openssl.org/). This product includes cryptographic software written by Eric Young (eay@cryptsoft.com). O texto completo das licenças do libarchive e do OpenSSL/SSLeay está abaixo.' },
+  { nome: 'bzip2 (dentro do libarchive.wasm)', pkg: 'libarchive.js', versao: '1.0.8', licenca: 'bzip2 (BSD-like)', uso: 'abrir arquivos .bz2', fonte: 'https://sourceware.org/bzip2/', arquivos: ['./src/data/licencas/bzip2.txt'] },
+  { nome: 'zlib (dentro do libarchive.wasm e do tesseract.js-core)', pkg: 'libarchive.js', versao: '1.3', licenca: 'zlib', uso: 'descompactar dados', fonte: 'https://zlib.net', arquivos: ['./src/data/licencas/zlib.txt'] },
+  { nome: 'xz / liblzma (dentro do libarchive.wasm)', pkg: 'libarchive.js', versao: '5.2.11', licenca: 'domínio público (liblzma)', uso: 'abrir arquivos .xz e 7z', fonte: 'https://tukaani.org/xz/', arquivos: ['./src/data/licencas/xz.txt'] },
   { nome: 'gifenc', pkg: 'gifenc', licenca: 'MIT', uso: 'vídeo para GIF', fonte: 'https://github.com/mattdesl/gifenc', arquivos: ['gifenc/LICENSE.md'] },
   { nome: 'fflate', pkg: 'fflate', licenca: 'MIT', uso: 'criar e abrir ZIP', fonte: 'https://github.com/101arrowz/fflate', arquivos: ['fflate/LICENSE'] },
   { nome: 'node-qrcode', pkg: 'qrcode', licenca: 'MIT', uso: 'criar QR code', fonte: 'https://github.com/soldair/node-qrcode', arquivos: ['qrcode/license'] },
@@ -37,7 +41,7 @@ const pecas: Peca[] = [
   { nome: 'Bricolage Grotesque (fonte)', pkg: '@fontsource-variable/bricolage-grotesque', licenca: 'OFL-1.1', uso: 'letra dos títulos', fonte: 'https://github.com/ateliertriay/bricolage', arquivos: ['@fontsource-variable/bricolage-grotesque/LICENSE'] },
   { nome: 'Atkinson Hyperlegible Next (fonte)', pkg: '@fontsource-variable/atkinson-hyperlegible-next', licenca: 'OFL-1.1', uso: 'letra do texto', fonte: 'https://www.brailleinstitute.org/freefont/', arquivos: ['@fontsource-variable/atkinson-hyperlegible-next/LICENSE'] },
   { nome: 'Astro', pkg: 'astro', licenca: 'MIT', uso: 'montar o site', fonte: 'https://github.com/withastro/astro', arquivos: ['astro/LICENSE'] },
-].map((p) => ({ ...p, nome: `${p.nome} ${versao(p.pkg)}` }));
+].map((p) => ({ ...p, nome: `${p.nome} ${p.versao ?? versao(p.pkg)}` }));
 ---
 <Base title="Créditos e licenças" description="Peças de código aberto usadas pelo Arquivo Livre, com licença e link do código-fonte.">
   <article class="wrap texto">

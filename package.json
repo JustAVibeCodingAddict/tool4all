@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/motores.mjs && ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "build": "node scripts/motores.mjs && ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/motores.mjs --checar dist",
     "preview": "wrangler dev --port 8788",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"tests/unit/*.test.ts\"",

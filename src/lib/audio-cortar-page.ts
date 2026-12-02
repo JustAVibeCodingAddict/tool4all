@@ -56,6 +56,6 @@ export function montar(root: HTMLElement, id: string, max?: number, tag: 'audio'
     } catch (e) {
       estado.textContent = '';
       erro.textContent = e instanceof Error ? e.message : 'Algo deu errado. Tente de novo.';
-    } finally { botao.disabled = false; }
+    } finally { botao.disabled = false; if (pronto.hidden) botao.focus(); } // o botão desligado perde o foco; em erro, devolve
   });
 }

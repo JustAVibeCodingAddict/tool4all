@@ -28,12 +28,13 @@ const motores = [
 ];
 
 const LIMITE = 25 * 1024 * 1024; // máximo por arquivo no Cloudflare (plano grátis)
-rmSync('public/motores', { recursive: true, force: true });
-for (const { pkg, from = '', filter } of motores) {
+const pasta = process.argv[2] === '--checar' ? process.argv[3] : null; // `--checar dist`: só confere tamanhos, depois do build
+if (!pasta) rmSync('public/motores', { recursive: true, force: true });
+for (const { pkg, from = '', filter } of pasta ? [] : motores) {
   const { version } = JSON.parse(readFileSync(`node_modules/${pkg}/package.json`, 'utf8'));
   cpSync(join('node_modules', pkg, from), `public/motores/${pkg}@${version}`, { recursive: true, filter });
 }
 const grandes = [];
 const varrer = (d) => { try { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? varrer(p) : statSync(p).size > LIMITE && grandes.push(p); } } catch {} };
-varrer('public/motores');
+varrer(pasta ?? 'public/motores');
 if (grandes.length) { console.error('Arquivo maior que 25 MiB (o Cloudflare recusa):', grandes); process.exit(1); }

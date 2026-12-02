@@ -291,17 +291,17 @@ test('diminuir-pdf: cabe em 1 MB e, se não couber, avisa o tamanho', async ({ p
 test('colocar-senha-pdf e tirar-senha-pdf: ida e volta, senha errada e PDF sem senha', async ({ page }) => {
   await page.goto('/colocar-senha-pdf/');
   await page.locator('#entrada').setInputFiles(F + 'a.pdf');
-  await page.getByLabel('Senha', { exact: true }).fill('segredo1');
+  await page.getByLabel('Senha', { exact: true }).fill('-segredo1');
   await page.getByLabel('Repita a senha').fill('outra');
   await page.getByRole('button', { name: 'Começar' }).click();
   await expect(page.getByRole('alert')).toContainText('senhas são diferentes');
-  await page.getByLabel('Repita a senha').fill('segredo1');
+  await page.getByLabel('Repita a senha').fill('-segredo1');
   await page.getByRole('button', { name: 'Começar' }).click();
   const cifrado = await baixar(page, /Baixar a_com_senha\.pdf/);
   await expect(PDFDocument.load(cifrado)).rejects.toThrow(/encrypt/i);
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   await expect(pdfjs.getDocument({ data: new Uint8Array(cifrado), isEvalSupported: false }).promise).rejects.toMatchObject({ name: 'PasswordException' });
-  const aberto = await pdfjs.getDocument({ data: new Uint8Array(cifrado), password: 'segredo1', isEvalSupported: false }).promise;
+  const aberto = await pdfjs.getDocument({ data: new Uint8Array(cifrado), password: '-segredo1', isEvalSupported: false }).promise;
   expect(aberto.numPages).toBe(2);
 
   await page.goto('/tirar-senha-pdf/');
