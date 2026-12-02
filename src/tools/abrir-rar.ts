@@ -22,7 +22,7 @@ export async function run(
 
   onProgress(0.1, 'Preparando o leitor…');
   const { Archive } = await import('libarchive.js');
-  Archive.init({ workerUrl: `/motores/libarchive.js@${version}/worker-bundle.js` });
+  Archive.init({ workerUrl: `/motores/libarchive.js-${version}/worker-bundle.js` });
   let arq: Awaited<ReturnType<typeof Archive.open>>;
   try {
     arq = await Promise.race([

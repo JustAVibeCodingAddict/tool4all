@@ -6,7 +6,7 @@ export async function qpdf(args: string[], entrada: Uint8Array, saida = false) {
   const { version } = (await import('@neslinesli93/qpdf-wasm/package.json')).default;
   let erro = '';
   const q = await (criar as unknown as (o: object) => Promise<import('@neslinesli93/qpdf-wasm').QpdfInstance>)({
-    locateFile: () => `/motores/@neslinesli93/qpdf-wasm@${version}/qpdf.wasm`,
+    locateFile: () => `/motores/neslinesli93-qpdf-wasm-${version}/qpdf.wasm`,
     print: (t: string) => { erro += t + '\n'; }, printErr: (t: string) => { erro += t + '\n'; },
   });
   (q.FS as unknown as { writeFile(p: string, d: Uint8Array): void }).writeFile('/entrada.pdf', entrada);
@@ -23,7 +23,7 @@ export async function gs(entrada: Uint8Array, opcoes: string[]): Promise<Uint8Ar
   const { default: criar } = await import('@jspawn/ghostscript-wasm/gs.js');
   const { version } = (await import('@jspawn/ghostscript-wasm/package.json')).default;
   const m = await (criar as unknown as (o: object) => Promise<{ FS: any; callMain(a: string[]): number }>)({
-    locateFile: (f: string) => `/motores/@jspawn/ghostscript-wasm@${version}/${f}`,
+    locateFile: (f: string) => `/motores/jspawn-ghostscript-wasm-${version}/${f}`,
     print: () => {}, printErr: () => {},
   });
   m.FS.writeFile('entrada.pdf', entrada);

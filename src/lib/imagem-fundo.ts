@@ -26,8 +26,8 @@ async function baixar(url: string, aoAndar: (bytes: number) => void): Promise<Bl
 function abrirSessao(onProgress: Progresso) {
   return (sessao ??= (async () => {
     const base = `${location.origin}/motores/`;
-    const dados = `${base}@imgly/background-removal-data@${dadosVersao}/`;
-    const ortDir = `${base}onnxruntime-web@${ORT}/`;
+    const dados = `${base}imgly-background-removal-data-${dadosVersao}/`;
+    const ortDir = `${base}onnxruntime-web-${ORT}/`;
     const res = (await (await fetch(`${dados}resources.json`)).json())['/models/small'] as { size: number; chunks: { hash: string }[] };
     const wasmTam = Number((await fetch(`${ortDir}ort-wasm-simd-threaded.wasm`, { method: 'HEAD' })).headers.get('content-length')) || 12_666_427;
     const total = res.size + wasmTam;

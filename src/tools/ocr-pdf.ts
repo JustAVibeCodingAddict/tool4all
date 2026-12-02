@@ -57,9 +57,9 @@ export async function run(input: unknown, _o: Record<string, unknown>, onProgres
   onProgress(0, 'Preparando o leitor de texto…');
   const origem = location.origin;
   const worker = await createWorker('por', 1, {
-    workerPath: `${origem}${base}/tesseract.js@${tess.default.version}/worker.min.js`,
-    corePath: `${origem}${base}/tesseract.js-core@${core.default.version}`,
-    langPath: `${origem}${base}/@tesseract.js-data/por@${por.default.version}`,
+    workerPath: `${origem}${base}/tesseract.js-${tess.default.version}/worker.min.js`,
+    corePath: `${origem}${base}/tesseract.js-core-${core.default.version}`,
+    langPath: `${origem}${base}/tesseract.js-data-por-${por.default.version}`,
     workerBlobURL: false,
     cacheMethod: 'none',
   });
