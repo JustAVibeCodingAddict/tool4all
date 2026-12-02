@@ -35,6 +35,7 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
       {tool.engineMB && tool.engineMB > 5 && (
         <p class="aviso"><Icon name="HardDriveDownload" size={22} /> <span>Na primeira vez, esta ferramenta baixa um “motor” de cerca de <strong>{tool.engineMB} MB</strong>. Depois ele fica guardado no aparelho. Se estiver no plano de dados do celular, prefira usar o Wi-Fi.</span></p>
       )}
+      {tool.aviso && <p class="aviso"><Icon name="Info" size={22} /> <span>{tool.aviso}</span></p>}
       <p class="aviso" data-aparelho hidden><Icon name="Info" size={22} /> <span>Este aparelho tem pouca memória. A ferramenta pode ficar lenta ou não abrir; se acontecer, tente num computador.</span></p>
       <button class="btn" type="button" data-iniciar>{isForm ? 'Gerar' : 'Começar'} <Icon name="ArrowRight" size={22} /></button>
       <p class="erro error-msg" role="alert" data-erro></p>

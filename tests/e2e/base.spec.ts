@@ -177,3 +177,10 @@ test('erro na ferramenta devolve o foco ao botão', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Escolha um arquivo primeiro (passo 1).');
   await expect(page.getByRole('button', { name: 'Começar' })).toBeFocused();
 });
+
+test('PDF para Word/Excel mostram à vista que a conversão não é perfeita', async ({ page }) => {
+  for (const url of ['/pdf-para-word/', '/pdf-para-excel/']) {
+    await page.goto(url);
+    await expect(page.getByText(/Nenhum site converte PDF em (Word|Excel) com perfeição/)).toBeVisible();
+  }
+});
