@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@bentopdf/libreoffice-wasm": "2.3.1",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@imgly/background-removal-data": "^1.4.5",
@@ -22,6 +23,7 @@
     "@sapphi-red/web-noise-suppressor": "^0.4.2",
     "@tesseract.js-data/por": "^1.0.0",
     "astro": "^7.4.14",
+    "docx": "^9.16.2",
     "fflate": "^0.8.3",
     "gifenc": "^1.0.3",
     "heic-to": "^1.6.7",
