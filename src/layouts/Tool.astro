@@ -87,7 +87,7 @@ const custom = Astro.slots.has('default');
 
 <style>
   .trilha { padding-top: 1.25rem; font-size: .95em; }
-  .trilha a { display: inline-block; padding-block: .6rem; min-width: var(--tap); }
+  .trilha a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }
   .cab { padding-block: .5rem 1.5rem; }
   .selos { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
   .embreve { background: var(--surface); border-radius: var(--radius); padding: clamp(1rem, .8rem + 1vw, 1.6rem); box-shadow: var(--shadow-paper); border-left: 6px solid var(--highlight); }
