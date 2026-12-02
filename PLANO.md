@@ -75,10 +75,10 @@ Sem cartão cadastrado, nenhum dos dois tem como cobrar nada, mesmo que algo dê
 1. **Deixar o repositório público** (exigência da licença e deixa os testes automáticos grátis).
    GitHub → *Settings* → *General* → lá embaixo, *Change visibility* → *Public*.
 2. **Criar uma conta grátis no Cloudflare** (`dash.cloudflare.com`, sem cartão).
-3. **Ligar o Cloudflare ao repositório (uma vez só, ~3 minutos):** no painel do Cloudflare → *Workers & Pages* → *Create* → *Import a repository* → autorizar o GitHub → escolher `tool4all` → *Deploy*. Eu deixo toda a configuração pronta dentro do repositório; você só confirma.
-4. **Opcional, mas ajuda:** conectar o **conector do Cloudflare** aqui no Claude. Com ele eu consigo conferir se a publicação deu certo sem te pedir print.
+3. **Ligar o Cloudflare ao repositório (uma vez só, ~3 minutos):** no painel do Cloudflare → *Workers & Pages* → *Create* → *Import a repository* → autorizar o GitHub → escolher `tool4all` → conferir que o nome do projeto ficou **exatamente `tool4all`** (se for outro nome, a publicação falha) → *Deploy*. Só faça isso depois que a Fase 0 estiver na `main`. Eu deixo toda a configuração pronta dentro do repositório; você só confirma.
+4. ✅ **Conector do Cloudflare: feito** (02/12/2026). Conferi pela conexão que a conta está vazia (nenhum projeto ainda). Com ele eu confiro se a publicação deu certo sem te pedir print.
 
-**Hugging Face (só lá na Fase 3 ou 4):** criar uma conta grátis, para guardarmos uma cópia nossa dos motores de IA (assim não dependemos de outra pessoa manter os arquivos no ar). Existe **conector do Hugging Face** aqui no Claude — ele me ajuda a procurar e conferir os motores. Para *copiar* os motores para a sua conta, vou precisar de uma "chave de escrita" do Hugging Face, que você cola **no GitHub** (em *Settings → Secrets*), nunca aqui no chat. Eu passo o passo a passo na hora.
+**Hugging Face (só lá na Fase 3 ou 4):** criar uma conta grátis, para guardarmos uma cópia nossa dos motores de IA (assim não dependemos de outra pessoa manter os arquivos no ar). O **conector do Hugging Face já está ligado** (02/12/2026) — ele me ajuda a procurar e conferir os motores. Para *copiar* os motores para a sua conta, vou precisar de uma "chave de escrita" do Hugging Face, que você cola **no GitHub** (em *Settings → Secrets*), nunca aqui no chat. Eu passo o passo a passo na hora.
 
 ### O catálogo completo (62 ferramentas, organizadas por "o que você quer fazer")
 Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5–40 MB uma vez) · 🔴 pesado (baixa 40–200 MB uma vez)
@@ -187,7 +187,8 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
   - GitHub Actions só com runner padrão `ubuntu-latest` (grátis e ilimitado em repo público). **Nunca** "larger runners" (cobram até em repo público).
   - Repo **público** obrigatório (AGPL + Actions grátis).
   - Nada de domínio pago; usar `*.workers.dev`.
-  - **Cloudflare só com arquivos estáticos:** Worker *assets-only* (sem `main` no `wrangler.jsonc`, sem Functions, sem KV/D1/R2). Requisições a arquivos estáticos são grátis e ilimitadas; qualquer script no servidor entraria na cota do plano grátis — proibido sem falar com o dono.
+  - **Cloudflare só com arquivos estáticos:** Worker *assets-only* (sem `main` no `wrangler.jsonc`, sem Functions, sem KV/D1/R2). Requisições a arquivos estáticos são grátis e ilimitadas; qualquer script no servidor entraria na cota do plano grátis — proibido sem falar com o dono. **Nunca ligar "Workers Caching" nem `run_worker_first`**: com eles cada visita passa a contar na cota (100 mil por dia no grátis) e o site pararia ao estourar.
+  - Workers Builds no plano grátis: 3.000 minutos de build por mês, 1 build por vez, até 20 min cada. Build do site deve ficar em poucos minutos; não disparar builds à toa.
   - Dependência nova só se for open source e gratuita para uso não comercial e comercial.
   - Qualquer coisa que gere cobrança potencial → parar e perguntar ao dono antes.
 - **100% client-side.** Nenhum arquivo, texto ou chave Pix do usuário sai do navegador. Nenhum `fetch` com dado do usuário. Sem analytics com cookies.
@@ -210,7 +211,7 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 | CSS | CSS puro com variáveis (tokens abaixo) | Design próprio, poucas telas-modelo. |
 | Ícones | Lucide (SVG inline, só os usados) | Nada de emoji como ícone no site. |
 | Testes | Playwright: 1 teste de fumaça por ferramenta com fixture em `tests/fixtures/` + testes unitários das lógicas próprias (Pix, extenso, busca) | Roda no CI. |
-| Deploy | **Cloudflare Workers Builds** (integração com GitHub) → Worker com *static assets* | Push na `main` publica sozinho. `wrangler.jsonc` com `name: "tool4all"` e `assets: { directory: "./dist", not_found_handling: "404-page" }`, sem `main`. Astro com `base: '/'`. GitHub Actions fica só para testes (Playwright). |
+| Deploy | **Cloudflare Workers Builds** (integração com GitHub) → Worker com *static assets* | Push na `main` publica sozinho. `wrangler.jsonc` com `name: "tool4all"` (tem que ser igual ao nome do projeto no painel), `compatibility_date` do dia da criação e `assets: { directory: "./dist", not_found_handling: "404-page" }`, sem `main`. Astro com `base: '/'`. GitHub Actions fica só para testes (Playwright). |
 | Cabeçalhos HTTP | Arquivo `public/_headers` (suportado pelo Cloudflare em static assets) | Segurança básica em todas as páginas; `Cross-Origin-Opener-Policy: same-origin` + `Cross-Origin-Embedder-Policy: require-corp` (ou `credentialless`) **só** nas páginas de Office e ffmpeg, para liberar `SharedArrayBuffer` sem remendo. Cache longo para `/_astro/*`. |
 
 ### Bibliotecas por ferramenta
@@ -359,3 +360,5 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Coordenador e revisor de qualidade em Opus/alto; construtores e revisor de interface em Sonnet/médio | Decisão e trava de custo valem mais esforço; construção em volume precisa ser rápida e gastar menos limite. |
 | 02/12/2026 | Só o coordenador edita arquivos compartilhados (`tools.ts`, layout, componentes, estilos, configs) | Evita conflito entre construtores trabalhando ao mesmo tempo. |
 | 02/12/2026 | Nenhum push direto na `main`; o dono faz o merge do PR de cada fase | A `main` publica o site sozinha. |
+| 02/12/2026 | Proibido ligar Workers Caching e `run_worker_first` no Cloudflare | Fariam as visitas contarem na cota diária do plano grátis (documentação de preços do Workers). |
+| 02/12/2026 | Conectores do Cloudflare e do Hugging Face ligados; o do Cloudflare só é usado para conferir publicação e ler documentação | Ligar o GitHub ao Cloudflare exige autorização do dono no painel; criar KV/D1/R2 pelo conector é proibido. |

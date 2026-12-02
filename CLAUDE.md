@@ -7,7 +7,8 @@ Leia o `PLANO.md` antes de qualquer trabalho. Ele é a fonte da verdade: catálo
 1. **Proibido usar o modelo Fable.** O billing não está configurado. Nunca escreva `model: fable` em agente, nunca passe `model: "fable"` ao chamar um agente e nunca troque a sessão para Fable. Use só `opus` ou `sonnet` (ou `haiku` para buscas simples). Todo agente em `.claude/agents/` tem o modelo escrito; não use `inherit`.
 2. **Custo zero para o dono.** Nada pode gerar cobrança:
    - Sem servidor, sem serverless functions, sem banco, sem login, sem API paga (OpenAI, Gemini, remove.bg etc.).
-   - Cloudflare só com arquivos estáticos: `wrangler.jsonc` **sem** `main`, sem Functions, sem KV/D1/R2.
+   - Cloudflare só com arquivos estáticos: `wrangler.jsonc` **sem** `main`, sem Functions, sem KV/D1/R2, sem "Workers Caching" e sem `run_worker_first`. O nome no `wrangler.jsonc` é `tool4all`.
+   - Conector do Cloudflare: só para ler documentação e conferir publicações. Nunca criar KV, D1, R2, Hyperdrive ou outro recurso por ele.
    - GitHub Actions só com `ubuntu-latest`. Nunca "larger runners".
    - Sem domínio pago (usar `*.workers.dev`).
    - Dependência nova só se for open source, gratuita e compatível com AGPL-3.0.
