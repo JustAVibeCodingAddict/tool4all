@@ -244,3 +244,97 @@ for (const [id, marca] of [['organizar-pdf', 'Girar a página 1'], ['assinar-pdf
     else await expect(page.locator('.nome-arquivo')).toHaveText(marca);
   });
 }
+
+// ---------- Fase 2: diminuir, senhas e OCR ----------
+
+/** PDF pesado (imagem sem compressão boa, ~2,4 MB) feito na hora, para não pôr arquivo grande no repositório. */
+async function pdfPesado(): Promise<string> {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { zlibSync } = await import('fflate');
+  const { PDFName, pushGraphicsState, concatTransformationMatrix, drawObject, popGraphicsState } = await import('pdf-lib');
+  const L = 900, raw = new Uint8Array(L * L * 3);
+  let s = 12345; for (let i = 0; i < raw.length; i++) { s = (Math.imul(s, 1103515245) + 12345) | 0; raw[i] = (s >>> 16) & 255; }
+  const d = await PDFDocument.create();
+  const ref = d.context.register(d.context.stream(zlibSync(raw, { level: 1 }), {
+    Type: 'XObject', Subtype: 'Image', Width: L, Height: L, ColorSpace: 'DeviceRGB', BitsPerComponent: 8, Filter: 'FlateDecode',
+  }));
+  const p = d.addPage([600, 600]);
+  p.node.Resources()!.set(PDFName.of('XObject'), d.context.obj({ Im1: ref }));
+  p.pushOperators(pushGraphicsState(), concatTransformationMatrix(600, 0, 0, 600, 0, 0), drawObject('Im1'), popGraphicsState());
+  const f = mkdtempSync(tmpdir() + '/pdfpesado-') + '/pesado.pdf';
+  writeFileSync(f, await d.save());
+  return f;
+}
+
+test('diminuir-pdf: cabe em 1 MB e, se não couber, avisa o tamanho', async ({ page }) => {
+  test.setTimeout(180_000);
+  const { statSync } = await import('node:fs');
+  const f = await pdfPesado();
+  expect(statSync(f).size).toBeGreaterThan(2 * 1024 * 1024);
+  await page.goto('/diminuir-pdf/');
+  await page.locator('#entrada').setInputFiles(f);
+  await page.getByLabel('Tamanho que o PDF precisa ter').selectOption('2');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const pdf = await baixar(page, /Baixar pesado_2mb\.pdf/);
+  expect(pdf.length).toBeLessThanOrEqual(2 * 1024 * 1024);
+  expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1);
+
+  // tamanho impossível: entrega o menor possível dizendo que não coube
+  await page.getByLabel('Tamanho que o PDF precisa ter').selectOption('outro');
+  await page.getByLabel('Tamanho máximo em MB').fill('0.01');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('link', { name: /NAO_COUBE_em_0_01mb/ })).toBeVisible({ timeout: 120_000 });
+});
+
+test('colocar-senha-pdf e tirar-senha-pdf: ida e volta, senha errada e PDF sem senha', async ({ page }) => {
+  await page.goto('/colocar-senha-pdf/');
+  await page.locator('#entrada').setInputFiles(F + 'a.pdf');
+  await page.getByLabel('Senha', { exact: true }).fill('segredo1');
+  await page.getByLabel('Repita a senha').fill('outra');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('alert')).toContainText('senhas são diferentes');
+  await page.getByLabel('Repita a senha').fill('segredo1');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const cifrado = await baixar(page, /Baixar a_com_senha\.pdf/);
+  await expect(PDFDocument.load(cifrado)).rejects.toThrow(/encrypt/i);
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  await expect(pdfjs.getDocument({ data: new Uint8Array(cifrado), isEvalSupported: false }).promise).rejects.toMatchObject({ name: 'PasswordException' });
+  const aberto = await pdfjs.getDocument({ data: new Uint8Array(cifrado), password: 'segredo1', isEvalSupported: false }).promise;
+  expect(aberto.numPages).toBe(2);
+
+  await page.goto('/tirar-senha-pdf/');
+  await page.locator('#entrada').setInputFiles(F + 'com-senha.pdf');
+  await page.getByLabel('Senha do PDF').fill('0000');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('alert')).toContainText('Senha errada');
+  await page.getByLabel('Senha do PDF').fill('1234');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const livre = await baixar(page, /Baixar com-senha_sem_senha\.pdf/);
+  expect((await textos(livre)).map((t) => t.slice(0, 11))).toEqual(['Documento A', 'Documento A']);
+
+  await page.locator('#entrada').setInputFiles(F + 'a.pdf');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('alert')).toContainText('não tem senha');
+});
+
+test('ocr-pdf: PDF escaneado e foto viram PDF pesquisável em português; PDF com texto avisa', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('/ocr-pdf/');
+  await page.locator('#entrada').setInputFiles(F + 'escaneado.pdf');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const pdf = await baixar(page, /Baixar escaneado_ocr\.pdf/);
+  const [t] = await textos(pdf);
+  expect(t).toContain('Nascimento');
+  expect(t).toContain('Conceição');
+  expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1);
+  await expect(page.getByLabel('Texto de escaneado_ocr.txt')).toHaveValue(/São Paulo/);
+
+  await page.locator('#entrada').setInputFiles(F + 'escaneado.jpg');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  expect((await textos(await baixar(page, /Baixar escaneado_ocr\.pdf/)))[0]).toContain('12345');
+
+  await page.locator('#entrada').setInputFiles(F + 'a.pdf');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('alert')).toContainText('já tem texto');
+});

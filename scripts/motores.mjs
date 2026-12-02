@@ -9,6 +9,12 @@ const motores = [
   // libarchive.js: só o worker e o wasm (precisam ficar na mesma pasta)
   { pkg: 'libarchive.js', from: 'dist', filter: (c) => !/\.(mjs|d\.ts)$/.test(c) && !/dist[\\/](build|libarchive\.js)$/.test(c) },
   // { pkg: 'nome-do-pacote', from: 'pasta/dentro/do/pacote', filter: (caminho) => true },
+  // PDF (Fase 2): só os arquivos que o navegador realmente baixa.
+  { pkg: '@jspawn/ghostscript-wasm', filter: (p) => statSync(p).isDirectory() || p.endsWith('gs.wasm') },
+  { pkg: '@neslinesli93/qpdf-wasm', from: 'dist', filter: (p) => statSync(p).isDirectory() || p.endsWith('.wasm') },
+  { pkg: 'tesseract.js', from: 'dist', filter: (p) => statSync(p).isDirectory() || p.endsWith('worker.min.js') },
+  { pkg: 'tesseract.js-core', filter: (p) => statSync(p).isDirectory() || p.endsWith('-lstm.wasm.js') },
+  { pkg: '@tesseract.js-data/por', from: '4.0.0_best_int' },
 ];
 
 const LIMITE = 25 * 1024 * 1024; // máximo por arquivo no Cloudflare (plano grátis)
