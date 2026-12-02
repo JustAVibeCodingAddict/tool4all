@@ -5,17 +5,17 @@
 import { cpSync, rmSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-// @imgly/background-removal-data: só o modelo "small" e o wasm do onnxruntime (CPU), em pedaços com nome de hash.
+// @imgly/background-removal-data: só o modelo "small", em pedaços com nome de hash.
 const imglyUsados = (() => {
   const r = JSON.parse(readFileSync('node_modules/@imgly/background-removal-data/dist/resources.json', 'utf8'));
-  const chaves = ['/models/small', '/onnxruntime-web/ort-wasm-simd-threaded.wasm'];
+  const chaves = ['/models/small'];
   return new Set(['resources.json', ...chaves.flatMap((k) => r[k].chunks.map((c) => c.hash))]);
 })();
 
 const motores = [
   { pkg: '@imgly/background-removal-data', from: 'dist', filter: (c) => statSync(c).isDirectory() || imglyUsados.has(c.split(/[\\/]/).pop()) },
-  // Só o .mjs de carga do onnxruntime (o imgly não traz neste formato): o CSP não deixa importar de blob:, então são servidos direto.
-  { pkg: 'onnxruntime-web', from: 'dist', filter: (c) => /dist$|ort-wasm-simd-threaded\.mjs$/.test(c) },
+  // O .mjs e o .wasm do onnxruntime na versão que o motor espera (os do pacote de dados são de outra versão e quebram; o CSP também não deixa importar .mjs de blob:).
+  { pkg: 'onnxruntime-web', from: 'dist', filter: (c) => /dist$|ort-wasm-simd-threaded\.(mjs|wasm)$/.test(c) },
   // { pkg: 'nome-do-pacote', from: 'pasta/dentro/do/pacote', filter: (caminho) => true },
 ];
 
