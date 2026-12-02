@@ -54,7 +54,7 @@ import { toolById } from '../data/tools';
         a.href = urls[i]; a.download = s.name; a.className = 'btn'; a.textContent = `Baixar ${s.name}`;
         li.append(a); return li;
       }));
-      pronto.hidden = false; estado.textContent = 'Gravação terminada.';
+      pronto.hidden = false; estado.textContent = 'Gravação terminada.'; q('[data-saidas] a').focus();
     } catch (e) {
       estado.textContent = ''; erro.textContent = e instanceof Error ? e.message : 'Não consegui gravar. Tente de novo.';
     } finally { comecar.hidden = false; parar.hidden = true; }

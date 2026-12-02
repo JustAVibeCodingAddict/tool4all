@@ -1,4 +1,5 @@
 import { test, expect } from './privacidade';
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 
 const F = (n: string) => `tests/fixtures/audio/${n}`;
@@ -78,6 +79,14 @@ test('cortar áudio: de 0:01 a 0:02 dá 1 segundo; fim errado dá aviso', async 
   expect(await duracao(page, bytes)).toBeCloseTo(1, 0);
 });
 
+test('áudio solto na tela inicial chega no cortar áudio', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solte-arquivo').setInputFiles(F('tom.mp3'));
+  await page.locator('#solte-lista a[href="/cortar-audio/"]').click();
+  await expect(page.locator('audio[data-player]')).toBeVisible();
+  await expect(page.locator('[data-nome]')).toHaveText('tom.mp3');
+});
+
 test('juntar áudios: 3 s + 2 s = 5 s', async ({ page }) => {
   await generico(page, 'juntar-audios', ['tom.mp3', 'tom2.wav']);
   const { bytes } = await baixar(page, /Baixar audios_juntos\.mp3/);
@@ -115,11 +124,17 @@ test('volume: 300% deixa o som mais alto e sem estourar', async ({ page }) => {
   expect(depois).toBeLessThanOrEqual(1.05);
 });
 
-test('limpar ruído: gera MP3 com a mesma duração', async ({ page }) => {
+test('limpar ruído: gera MP3 com a mesma duração e menos ruído', async ({ page }) => {
   await generico(page, 'limpar-ruido', ['ruido.wav']);
   const { bytes } = await baixar(page, /Baixar audio_limpo\.mp3/);
   expect(ehMp3(bytes)).toBe(true);
   expect(await duracao(page, bytes)).toBeCloseTo(2, 0);
+  const rms = (b: Buffer) => page.evaluate(async (a) => {
+    const d = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(new Uint8Array(a).buffer)).getChannelData(0);
+    let e = 0; for (const x of d) e += x * x; return Math.sqrt(e / d.length);
+  }, [...b]);
+  const antes = await rms(readFileSync(F('ruido.wav')));
+  expect(await rms(bytes)).toBeLessThan(antes * 0.9);
 });
 
 test('gravador de voz: grava, para, ouve e baixa', async ({ page }) => {
@@ -130,6 +145,7 @@ test('gravador de voz: grava, para, ouve e baixa', async ({ page }) => {
   await page.waitForTimeout(2500);
   await page.getByRole('button', { name: 'Parar' }).click();
   await expect(page.locator('audio[data-ouvir]')).toBeVisible();
+  await expect(page.locator('[data-baixar]')).toBeFocused();
   const { nome, bytes } = await baixar(page, /Baixar gravacao\./);
   expect(nome).toMatch(/^gravacao\.(webm|m4a|ogg)$/);
   expect(bytes.length).toBeGreaterThan(1000);

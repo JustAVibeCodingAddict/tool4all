@@ -1,5 +1,6 @@
 // Interface de "Cortar áudio" e "Fazer toque": ouvir, marcar início e fim (digitando), cortar e baixar.
 import { formatTime } from './audio-math';
+import { pegar } from './levar-arquivo';
 
 const mods = import.meta.glob('../tools/*.ts');
 
@@ -27,14 +28,16 @@ export function montar(root: HTMLElement, id: string, max?: number) {
   let file: File | undefined;
   let urlSaida = '';
 
-  document.addEventListener('arquivos', (e) => {
-    file = (e as CustomEvent<File[]>).detail[0];
+  const carregar = (f: File) => {
+    file = f;
     player.src = URL.createObjectURL(file);
     q('[data-nome]').textContent = file.name;
     ini.value = '0:00'; fim.value = max ? formatTime(max) : '';
     erro.textContent = ''; pronto.hidden = true; painel.hidden = false;
     player.addEventListener('loadedmetadata', () => { if (!max) fim.value = formatTime(player.duration); }, { once: true });
-  });
+  };
+  document.addEventListener('arquivos', (e) => carregar((e as CustomEvent<File[]>).detail[0]));
+  void pegar().then((fs) => fs[0] && carregar(fs[0]));
   q('[data-marcar-ini]').addEventListener('click', () => { ini.value = formatTime(player.currentTime); });
   q('[data-marcar-fim]').addEventListener('click', () => { fim.value = formatTime(player.currentTime); });
 
