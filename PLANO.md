@@ -1,7 +1,7 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
 > Status: **só planejamento**. Nada foi construído ainda.
-> Versão 3 — 02/12/2026. Regra nova: **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
+> Versão 4 — 02/12/2026. Hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
 
@@ -27,7 +27,7 @@ Tudo é feito **no próprio celular ou computador da pessoa**, dentro do navegad
 - Sem servidor para pagar → nada para limitar.
 - Mais seguro: documento com CPF, áudio pessoal, foto de família não vão para ninguém.
 - Mais rápido: não precisa enviar e baixar.
-- Hospedagem grátis no GitHub Pages.
+- Hospedagem grátis no Cloudflare.
 
 Hoje o navegador já consegue até rodar "inteligência artificial" no aparelho (transcrever áudio, tirar fundo de foto, gerar voz). Outros projetos abertos já fazem isso de graça para centenas de milhares de pessoas, sem servidor.
 
@@ -38,39 +38,47 @@ O único "custo" é para a pessoa: ferramentas pesadas baixam um "motor" na prim
 
 | O que o site precisa | Onde fica | Custo |
 |---|---|---|
-| Hospedar o site | GitHub Pages (repositório público) | R$ 0 |
-| Publicar automaticamente a cada mudança | GitHub Actions — grátis e sem limite em repositório público | R$ 0 |
+| Hospedar o site | **Cloudflare** (plano grátis, só arquivos estáticos — tráfego ilimitado e sem cobrança) | R$ 0 |
+| Publicar automaticamente a cada mudança | Cloudflare conectado ao GitHub: cada mudança salva no repositório vai para o ar sozinha | R$ 0 |
+| Testes automáticos | GitHub Actions — grátis e sem limite em repositório público | R$ 0 |
 | Processar os arquivos | No aparelho de quem usa | R$ 0 |
 | "Motores" grandes (Word→PDF, IA) | Servidores públicos gratuitos de arquivos: jsDelivr e Hugging Face. Quem baixa é o visitante, uma vez só | R$ 0 |
 | Inteligência artificial | Roda no aparelho de quem usa. **Nenhuma API paga** (nada de ChatGPT/Gemini cobrando por uso) | R$ 0 |
-| Endereço do site | `justavibecodingaddict.github.io/tool4all` | R$ 0 (um `.com.br` custaria ~R$ 40/ano — fica de fora) |
+| Endereço do site | `tool4all.<nome-da-sua-conta>.workers.dev` (endereço grátis do Cloudflare) | R$ 0 (um `.com.br` custaria ~R$ 40/ano — fica de fora) |
 | Banco de dados, login, e-mail | Não existem | R$ 0 |
 
-**Trava de segurança (2 minutos, uma vez só):** no GitHub, em *Settings → Billing and licensing*, confira que **não há cartão cadastrado** e que o limite de gastos está em **US$ 0**. Assim, mesmo que algo dê errado, o GitHub não tem como cobrar nada.
+**Por que Cloudflare e não GitHub Pages:** no Cloudflare o tráfego do site é ilimitado e grátis (o GitHub Pages tem limite de 100 GB/mês). E o Cloudflare deixa a gente ligar uma configuração de segurança que as ferramentas de Word→PDF e vídeo precisam — no GitHub Pages isso exigiria um "remendo".
+**O que faria o Cloudflare cobrar:** só rodar código no servidor deles. O nosso site **não roda nada lá**, só entrega arquivos prontos. Isso fica como regra no projeto.
 
-**E se o site ficar muito famoso?** O GitHub Pages tem um limite "suave" de 100 GB de tráfego por mês. Ele não cobra se passar — no máximo manda um aviso. Como os motores pesados não ficam no nosso site, isso dá para muitas dezenas de milhares de visitas por mês. Se um dia chegar perto, o plano B é mudar a hospedagem para o **Cloudflare Pages**, que também é grátis e não tem limite de tráfego. A mudança leva cerca de meia hora e continua custando R$ 0.
+**Travas de segurança (fazer quando tiver tempo, 2 minutos cada):**
+- **Cloudflare:** a conta grátis não pede cartão. **Não cadastre cartão** lá.
+- **GitHub:** em *Settings → Billing and licensing*, confira que **não há cartão cadastrado** e que o limite de gastos está em **US$ 0**.
+Sem cartão cadastrado, nenhum dos dois tem como cobrar nada, mesmo que algo dê errado.
 
-**Única coisa extra que talvez você precise criar (só lá na Fase 3 ou 4):** uma conta gratuita no Hugging Face, para guardar uma cópia nossa dos motores de IA e não depender de que outra pessoa mantenha o arquivo no ar. Eu aviso quando chegar a hora.
+**Plano B (se o Cloudflare mudar as regras um dia):** o mesmo site sobe no GitHub Pages sem mudar nada no conteúdo. Também R$ 0.
 
 ### Decisões que eu tomei (você pode vetar qualquer uma)
 | Assunto | Decisão | Por quê |
 |---|---|---|
 | Nome do site | **Arquivo Livre** | Continua servindo: foto, áudio e vídeo também são arquivos. Fácil para qualquer idade. |
-| Nome do repositório | Continua `tool4all` | Trocar muda o endereço do site. |
+| Hospedagem | **Cloudflare** (plano grátis) | Tráfego ilimitado, grátis, e resolve a configuração das ferramentas pesadas. |
+| Nome do repositório | Continua `tool4all` | Vira o começo do endereço do site. |
 | Anúncios | **Nenhum no lançamento** | Anúncio confunde pessoas mais velhas ("isso é o botão de baixar?"). |
 | Cadastro / login | **Nunca** | É exatamente o que irrita nos concorrentes. |
 | Coleta de dados | **Nenhuma**. Sem cookies. | LGPD simples e combina com a promessa de privacidade. |
-| Código aberto | **Sim** (licença AGPL-3.0) | Algumas peças que vamos usar exigem isso. E qualquer um pode conferir que o arquivo não sai do aparelho. |
+| Código aberto | **Sim** (licença AGPL-3.0), repositório **público** | Algumas peças que vamos usar exigem que o código seja público. E qualquer um pode conferir que o arquivo não sai do aparelho. |
 | Calculadoras | **Fora** | Como você pediu. |
 
-### O que eu preciso que você ative (quando eu avisar, na Fase 0)
-1. **Deixar o repositório público.** No plano grátis do GitHub, o GitHub Pages **só funciona em repositório público**.
-   *Settings* → *General* → lá embaixo, *Change visibility* → *Public*.
-2. **Ligar o GitHub Pages pelo GitHub Actions.**
-   *Settings* → *Pages* → em *Source*, escolher **GitHub Actions**.
-3. Mais nada. Sem conta paga, domínio ou servidor.
+### O que eu preciso de você (quando eu avisar, na Fase 0)
+**Importante: nunca me mande senha.** Tudo é feito por conectores (você autoriza com um clique) ou por você clicando nos botões que eu indicar.
 
-Endereço depois de ativo: `https://justavibecodingaddict.github.io/tool4all/`
+1. **Deixar o repositório público** (exigência da licença e deixa os testes automáticos grátis).
+   GitHub → *Settings* → *General* → lá embaixo, *Change visibility* → *Public*.
+2. **Criar uma conta grátis no Cloudflare** (`dash.cloudflare.com`, sem cartão).
+3. **Ligar o Cloudflare ao repositório (uma vez só, ~3 minutos):** no painel do Cloudflare → *Workers & Pages* → *Create* → *Import a repository* → autorizar o GitHub → escolher `tool4all` → *Deploy*. Eu deixo toda a configuração pronta dentro do repositório; você só confirma.
+4. **Opcional, mas ajuda:** conectar o **conector do Cloudflare** aqui no Claude. Com ele eu consigo conferir se a publicação deu certo sem te pedir print.
+
+**Hugging Face (só lá na Fase 3 ou 4):** criar uma conta grátis, para guardarmos uma cópia nossa dos motores de IA (assim não dependemos de outra pessoa manter os arquivos no ar). Existe **conector do Hugging Face** aqui no Claude — ele me ajuda a procurar e conferir os motores. Para *copiar* os motores para a sua conta, vou precisar de uma "chave de escrita" do Hugging Face, que você cola **no GitHub** (em *Settings → Secrets*), nunca aqui no chat. Eu passo o passo a passo na hora.
 
 ### O catálogo completo (62 ferramentas, organizadas por "o que você quer fazer")
 Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5–40 MB uma vez) · 🔴 pesado (baixa 40–200 MB uma vez)
@@ -154,19 +162,19 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 ### Ordem de construção
 | Fase | O que entra | Resultado |
 |---|---|---|
-| **0 — Base** | Visual, tela inicial, busca, "solte um arquivo", página modelo, privacidade, publicação automática | Site no ar. **Aqui eu peço para você ativar o Pages.** |
+| **0 — Base** | Visual, tela inicial, busca, "solte um arquivo", página modelo, privacidade, publicação automática | Site no ar. **Aqui eu peço para você criar a conta no Cloudflare e ligar ao repositório.** |
 | **1 — Leves e mais procuradas** (todas 🟢) | PDF básico, fotos básicas, QR code + Pix, áudio do WhatsApp→MP3 e áudio básico, limpar ruído, gravar tela e voz, ZIP, Excel↔CSV, currículo, recibo | **Lançamento** com 38 ferramentas. |
 | **2 — Motores médios** (🟡) | Diminuir PDF, senha, OCR, remover fundo, foto 3x4, vídeo (cortar, converter, comprimir para WhatsApp, GIF, tirar áudio), abrir RAR/7z | Fecha o que os concorrentes mais cobram. |
-| **3 — Office** (🔴) | Word/Excel/PowerPoint→PDF, PDF→Word/Excel | Antes, um teste técnico para confirmar que roda no GitHub Pages. |
+| **3 — Office** (🔴) | Word/Excel/PowerPoint→PDF, PDF→Word/Excel | Antes, um teste técnico para confirmar que roda bem no celular e no computador. |
 | **4 — IA no aparelho** (🔴) | Transcrever áudio, legenda automática, texto em voz, melhorar foto, separar voz da música | Os "premium" dos outros, de graça. |
 | **5 — Extras** | Funcionar sem internet, scanner pela câmera, EPUB | Bônus. |
 
 ### Riscos que você precisa saber
-1. **Word/Excel/PowerPoint para PDF** é o mais difícil: motor grande e um truque técnico para rodar no GitHub Pages. Vou testar antes. Plano B mais leve existe (qualidade um pouco menor em documentos muito enfeitados).
+1. **Word/Excel/PowerPoint para PDF** é o mais difícil: motor grande (dezenas de MB na primeira vez). Vou testar antes. Plano B mais leve existe (qualidade um pouco menor em documentos muito enfeitados).
 2. **Ferramentas de IA (🔴) dependem do aparelho.** Em computador bom e celular recente funcionam bem; em celular antigo podem ficar lentas ou não abrir. O site vai testar o aparelho e avisar **antes** de baixar, em vez de travar no meio.
 3. **Gravar a tela só funciona no computador.** Celulares não deixam sites gravarem a tela (o site avisa e ensina o gravador do próprio celular).
 4. **PDF para Word nunca fica perfeito** em nenhum site, nem nos pagos. A página vai deixar isso claro.
-5. **Dependemos da boa vontade de serviços gratuitos** (GitHub, jsDelivr, Hugging Face). Hoje todos são grátis para projetos públicos, mas as regras podem mudar. Por isso o plano já tem saída: trocar de hospedagem (Cloudflare Pages) e guardar cópia própria dos motores — sempre sem custo. Nenhum dado da pessoa vai para esses serviços, só o download do motor.
+5. **Dependemos da boa vontade de serviços gratuitos** (Cloudflare, GitHub, jsDelivr, Hugging Face). Hoje todos são grátis para projetos como este, mas as regras podem mudar. Por isso o plano já tem saída: trocar de hospedagem (GitHub Pages) e guardar cópia própria dos motores — sempre sem custo. Nenhum dado da pessoa vai para esses serviços, só o download do motor.
 6. **QR do Pix:** o site só gera o código; ele não confirma pagamento e recibo não é nota fiscal. A página diz isso.
 
 ---
@@ -177,8 +185,9 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 - **Custo zero para o dono (regra dura, acima de qualquer outra decisão técnica):**
   - Sem backend, sem serverless functions, sem banco, sem API paga (nada de OpenAI/Gemini/remove.bg etc.).
   - GitHub Actions só com runner padrão `ubuntu-latest` (grátis e ilimitado em repo público). **Nunca** "larger runners" (cobram até em repo público).
-  - Repo **público** obrigatório (Pages grátis + Actions grátis).
-  - Nada de domínio pago; usar `github.io`.
+  - Repo **público** obrigatório (AGPL + Actions grátis).
+  - Nada de domínio pago; usar `*.workers.dev`.
+  - **Cloudflare só com arquivos estáticos:** Worker *assets-only* (sem `main` no `wrangler.jsonc`, sem Functions, sem KV/D1/R2). Requisições a arquivos estáticos são grátis e ilimitadas; qualquer script no servidor entraria na cota do plano grátis — proibido sem falar com o dono.
   - Dependência nova só se for open source e gratuita para uso não comercial e comercial.
   - Qualquer coisa que gere cobrança potencial → parar e perguntar ao dono antes.
 - **100% client-side.** Nenhum arquivo, texto ou chave Pix do usuário sai do navegador. Nenhum `fetch` com dado do usuário. Sem analytics com cookies.
@@ -187,10 +196,10 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 - **Checagem de capacidade antes do motor 🔴**: WebGPU? memória (`navigator.deviceMemory`)? Se não der, explica e oferece alternativa (modelo menor).
 - **Processamento em Web Worker** para não travar a tela.
 - **Onde fica cada coisa (para não estourar limites gratuitos):**
-  - Site (HTML/CSS/JS/fontes, motores < 5 MB) → GitHub Pages. Meta: visita típica < 1 MB de download do Pages.
+  - Site (HTML/CSS/JS/fontes, motores pequenos) → Cloudflare. Limites do plano grátis: 20.000 arquivos por versão e 25 MiB por arquivo — folgado para o site; motores acima disso nunca vão para o Cloudflare.
   - Bibliotecas e WASM médios publicados no npm → **jsDelivr** (pacotes npm até 150 MB).
   - Arquivos grandes (LibreOffice WASM, Whisper, Demucs, Real-ESRGAN, vozes Piper) → **Hugging Face** (repositórios públicos grátis, arquivos grandes, CORS liberado). Começar apontando para os repositórios originais; na Fase 3/4 espelhar os usados numa conta HF gratuita do dono, fixando a versão (commit hash) na URL.
-  - Pages tem limite suave de 100 GB/mês, sem cobrança. Plano B documentado: **Cloudflare Pages** (grátis, banda ilimitada para arquivos estáticos; não usar Pages Functions, que têm cota). O build do Astro é o mesmo; só muda o destino do deploy.
+  - Plano B documentado: **GitHub Pages** (grátis, limite suave de 100 GB/mês). O build do Astro é o mesmo; só muda o destino do deploy e volta o `coi-serviceworker` para as páginas que precisam de isolamento.
 - **Sem dependência para poucas linhas** (ex.: BR Code do Pix ~40 linhas, escrito por nós com teste).
 
 ### Stack
@@ -201,7 +210,8 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 | CSS | CSS puro com variáveis (tokens abaixo) | Design próprio, poucas telas-modelo. |
 | Ícones | Lucide (SVG inline, só os usados) | Nada de emoji como ícone no site. |
 | Testes | Playwright: 1 teste de fumaça por ferramenta com fixture em `tests/fixtures/` + testes unitários das lógicas próprias (Pix, extenso, busca) | Roda no CI. |
-| Deploy | GitHub Actions oficial do Astro → Pages | Push na `main` publica. `base: '/tool4all'`. |
+| Deploy | **Cloudflare Workers Builds** (integração com GitHub) → Worker com *static assets* | Push na `main` publica sozinho. `wrangler.jsonc` com `name: "tool4all"` e `assets: { directory: "./dist", not_found_handling: "404-page" }`, sem `main`. Astro com `base: '/'`. GitHub Actions fica só para testes (Playwright). |
+| Cabeçalhos HTTP | Arquivo `public/_headers` (suportado pelo Cloudflare em static assets) | Segurança básica em todas as páginas; `Cross-Origin-Opener-Policy: same-origin` + `Cross-Origin-Embedder-Policy: require-corp` (ou `credentialless`) **só** nas páginas de Office e ffmpeg, para liberar `SharedArrayBuffer` sem remendo. Cache longo para `/_astro/*`. |
 
 ### Bibliotecas por ferramenta
 | Ferramentas | Biblioteca / API | Licença | Notas |
@@ -218,7 +228,7 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 | Áudio: converter, cortar, juntar, toque, volume, WhatsApp→MP3 | Web Audio API (`decodeAudioData`) + **mediabunny** (+ extensão de encoder MP3) | MPL-2.0 (verificar extensão MP3) | Opus/OGG do WhatsApp decodifica nativamente no Chrome/Firefox; no Safari testar, fallback ffmpeg.wasm. |
 | Gravar voz / gravar tela | `MediaRecorder` + `getUserMedia` / `getDisplayMedia` | — | Sem biblioteca. Tela só desktop. |
 | Limpar ruído | **RNNoise WASM** (`@sapphi-red/web-noise-suppressor` ou jitsi) via `OfflineAudioContext` | Apache-2.0 | ~100–500 KB, leve. |
-| Vídeo (cortar, converter, comprimir para alvo em MB, tirar áudio, tirar som, girar) | **mediabunny** (WebCodecs) | MPL-2.0 | Aceleração por hardware. Fallback **ffmpeg.wasm** (+ coi-serviceworker) quando o navegador não decodifica o formato. |
+| Vídeo (cortar, converter, comprimir para alvo em MB, tirar áudio, tirar som, girar) | **mediabunny** (WebCodecs) | MPL-2.0 | Aceleração por hardware. Fallback **ffmpeg.wasm** (isolamento via `_headers`) quando o navegador não decodifica o formato. |
 | Vídeo para GIF | mediabunny (extrair quadros) + **gifenc** | MIT | |
 | Transcrever / legenda SRT | **transformers.js** + Whisper multilíngue (`base` ~200 MB; `tiny` como opção leve) | Apache-2.0 / MIT | WebGPU quando houver; WASM senão. Forçar `language: 'portuguese'`. |
 | Texto em voz | **piper-tts-web** + vozes pt-BR (ex.: `faber`) | MIT (conferir licença de cada voz) | Roda só com WASM/CPU, funciona até no Safari. |
@@ -230,7 +240,7 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 | ZIP criar/abrir | **fflate** | MIT | |
 | RAR / 7z abrir | **libarchive.js** | MIT (libarchive BSD) | Worker; senha suportada. |
 | Excel↔CSV, PDF→Excel | **SheetJS CE** (cdn.sheetjs.com) | Apache-2.0 | |
-| Word/Excel/PPT→PDF | **LibreOffice WASM** (`@bentopdf/libreoffice-wasm` / `@matbee/libreoffice-converter`) + coi-serviceworker | MPL-2.0 | **Spike obrigatório.** |
+| Word/Excel/PPT→PDF | **LibreOffice WASM** (`@bentopdf/libreoffice-wasm` / `@matbee/libreoffice-converter`) + isolamento via `_headers` | MPL-2.0 | **Spike obrigatório.** |
 | PDF→Word | **PyMuPDF WASM** — plano B: texto+parágrafos via pdf.js gerando DOCX simples | AGPL-3.0 | Spike na Fase 3. |
 | Recibo (valor por extenso) | Código próprio | — | Teste com valores de borda (0,01; 1.000.000,00; 21; 101). |
 
@@ -240,9 +250,10 @@ Referências que provam viabilidade estática: BentoPDF (100+ ferramentas de PDF
 ```
 tool4all/
 ├── PLANO.md
-├── astro.config.mjs          # site + base '/tool4all'
+├── astro.config.mjs          # saída estática, base '/'
 ├── public/
-│   └── coi-serviceworker.js  # só nas páginas que precisam (Office, ffmpeg fallback)
+│   └── _headers              # segurança + COOP/COEP só nas páginas de Office/ffmpeg
+├── wrangler.jsonc            # Worker só com arquivos estáticos (sem script)
 ├── src/
 │   ├── data/tools.ts         # FONTE ÚNICA: id, nome, categoria, sinônimos, tipos aceitos (MIME/extensão), peso 🟢🟡🔴, tamanho do motor, fase
 │   ├── layouts/Base.astro    # header (busca, A+), faixa "grátis de verdade", rodapé
@@ -330,8 +341,8 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 - `sitemap.xml`, `robots.txt`, Open Graph por categoria, `lang="pt-BR"`.
 
 ### Critério de pronto
-- **Fase 0:** publicado pelo Actions; home com busca, "solte um arquivo" e categorias funcionando sobre `tools.ts` (ferramentas ainda "em breve"); Lighthouse ≥ 95 em acessibilidade e desempenho; privacidade.
+- **Fase 0:** publicado pelo Cloudflare a partir do push na `main`; `crossOriginIsolated === true` confirmado numa página de teste com COOP/COEP; home com busca, "solte um arquivo" e categorias funcionando sobre `tools.ts` (ferramentas ainda "em breve"); Lighthouse ≥ 95 em acessibilidade e desempenho; privacidade.
 - **Cada ferramenta:** teste Playwright gerando arquivo válido a partir do fixture; teste manual no Chrome Android e Safari iPhone; aba Network sem nenhum envio de dado do usuário.
 - **Pix:** teste unitário reproduzindo o exemplo oficial do BACEN; QR lido por app de banco real antes de publicar.
-- **Spike Office (início da Fase 3):** DOCX de 5 páginas com tabela e imagem → PDF no Android e iPhone pelo Pages. > 60 s ou falha no iPhone → plano B.
+- **Spike Office (início da Fase 3):** DOCX de 5 páginas com tabela e imagem → PDF no Android e iPhone pelo site publicado no Cloudflare. Conferir que os arquivos vindos do jsDelivr/Hugging Face carregam com COEP ligado (eles enviam CORS). > 60 s ou falha no iPhone → plano B.
 - **Spike IA (início da Fase 4):** Whisper `base` transcrevendo 1 min de áudio do WhatsApp em pt-BR em notebook comum e celular intermediário; medir tempo e memória para decidir modelo padrão.
