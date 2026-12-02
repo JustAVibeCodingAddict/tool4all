@@ -1,6 +1,6 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
-> Status: **Fase 2 no ar** (52 ferramentas) em https://tool4all.pedrolguedes16.workers.dev/ — falta o teste do dono no celular (Fases 1 e 2) e o Pix lido por app de banco. Em andamento: Fase 3 (Office: PDF↔Word/Excel e Word/Excel/PowerPoint→PDF).
+> Status: **Fase 3 no ar** (57 ferramentas) em https://tool4all.pedrolguedes16.workers.dev/ — falta o teste do dono no celular (Fases 1, 2 e 3: Office em Android/iPhone) e o Pix lido por app de banco. Próximo: Fase 4 (IA no aparelho), quando o dono pedir.
 > Versão 5 — 02/12/2026. Regras do projeto em `CLAUDE.md` e equipe de 7 agentes em `.claude/agents/` (Fable proibido). Versão 4: hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
@@ -417,3 +417,4 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Campo `aviso` em tools.ts, mostrado à vista pelo ToolRunner; usado em PDF→Word/Excel ("nenhum site converte com perfeição") | Reprovação do revisor de interface: o aviso do risco 4 só estava na FAQ recolhida. |
 | 02/12/2026 | Coordenador mexeu em src/lib/office-motor.ts (do construtor-pdf): tempo-limite de 2 min para abrir o motor e 5 min por conversão, com mensagem em português e motor descartado | Revisor de qualidade: se o motor nunca ficasse pronto ou travasse depois do aquecimento, a tela ficava "carregando" para sempre. Mudança pequena, feita direto para não abrir outra rodada de construtor. |
 | 02/12/2026 | Créditos do LibreOffice: commit exato do código-fonte (MPL-2.0 pede saber de onde vem), lista das fontes embutidas com licenças (OFL, GPL-2.0 com exceção de fonte e texto da GPL-2.0, Bitstream Vera, GUST) e nanoid (dentro do docx) | Reprovação do revisor de qualidade: aviso de licença incompleto. |
+| 02/12/2026 | Fase 3 publicada e conferida no ar: pasta do LibreOffice recebe uma CSP só (com unsafe-eval) e o resto do site segue sem; pedaços do motor respondem 200; 210 de 210 testes passaram contra o site publicado (Office só no projeto computador) | Critério de pronto; pendente o teste do dono em celular real (risco de memória ~1,6 GB). |
