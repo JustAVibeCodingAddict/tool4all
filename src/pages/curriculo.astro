@@ -1,0 +1,157 @@
+---
+// Currículo: formulário + PDF no aparelho. Os dados só ficam no localStorage deste navegador.
+import ToolLayout from '../layouts/Tool.astro';
+import Fld from '../components/Field.astro';
+import Icon from '../components/Icon.astro';
+import { toolById } from '../data/tools';
+const tool = toolById('curriculo')!;
+const basicos = [
+  { id: 'nome', label: 'Nome completo', type: 'text' },
+  { id: 'cargo', label: 'Vaga ou profissão (opcional)', type: 'text', help: 'Exemplo: Auxiliar administrativo.' },
+  { id: 'telefone', label: 'Telefone com DDD', type: 'text' },
+  { id: 'email', label: 'E-mail', type: 'text' },
+  { id: 'cidade', label: 'Cidade e estado', type: 'text', help: 'Exemplo: Recife - PE.' },
+  { id: 'link', label: 'LinkedIn ou site (opcional)', type: 'text' },
+] as const;
+---
+<ToolLayout tool={tool}>
+  <div class="cv" data-cv>
+    <p class="aviso"><Icon name="ShieldCheck" size={22} /> <span>Seus dados ficam <strong>só neste aparelho</strong> e não vão para nenhum servidor. Não pedimos cadastro nem pagamento.</span></p>
+    <form data-cv-form class="passo" aria-label="Dados do currículo">
+      <h2>1. Escolha o modelo</h2>
+      <Fld f={{ id: 'modelo', label: 'Modelo', type: 'select', default: 'classico', choices: [
+        { value: 'classico', label: 'Clássico (simples, preto e branco)' },
+        { value: 'moderno', label: 'Moderno (faixa colorida no topo)' },
+        { value: 'sobrio', label: 'Sóbrio (centralizado, letra com serifa)' },
+      ] }} />
+      <h2>2. Seus dados</h2>
+      {basicos.map((f) => <Fld f={f} />)}
+      <Fld f={{ id: 'resumo', label: 'Resumo sobre você (opcional)', type: 'textarea', help: 'Duas ou três frases sobre quem você é e o que procura.' }} />
+
+      <h2>3. Experiência profissional</h2>
+      <div data-lista="experiencias"></div>
+      <button type="button" class="btn secondary" data-add="experiencias">+ Adicionar experiência</button>
+
+      <h2>4. Formação</h2>
+      <div data-lista="formacoes"></div>
+      <button type="button" class="btn secondary" data-add="formacoes">+ Adicionar formação</button>
+
+      <h2>5. Habilidades e idiomas</h2>
+      <Fld f={{ id: 'habilidades', label: 'Uma por linha', type: 'textarea', help: 'Exemplo: Excel básico (aperte Enter para a próxima linha).' }} />
+
+      <h2>6. Baixe o PDF</h2>
+      <p class="erro error-msg" role="alert" data-cv-erro></p>
+      <div class="acoes">
+        <button type="submit" class="btn">Gerar currículo em PDF <Icon name="ArrowRight" size={22} /></button>
+        <button type="button" class="btn secondary" data-apagar>Apagar meus dados</button>
+      </div>
+      <p class="soft" aria-live="polite" data-cv-msg></p>
+      <p data-cv-saida></p>
+    </form>
+  </div>
+</ToolLayout>
+
+<script>
+  import { vazio, type Curriculo } from '../lib/doc-curriculo';
+  const KEY = 'arquivolivre:curriculo';
+  const root = document.querySelector<HTMLElement>('[data-cv]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-cv-form]')!;
+  const msg = root.querySelector<HTMLElement>('[data-cv-msg]')!;
+  const erro = root.querySelector<HTMLElement>('[data-cv-erro]')!;
+  const saida = root.querySelector<HTMLElement>('[data-cv-saida]')!;
+  let data: Curriculo = vazio();
+
+  try { const s = localStorage.getItem(KEY); if (s) data = { ...vazio(), ...JSON.parse(s) }; } catch { /* sem armazenamento: segue sem rascunho */ }
+  const salvar = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* modo privado ou cheio: ignora */ } };
+
+  const simples = ['modelo', 'nome', 'cargo', 'telefone', 'email', 'cidade', 'link', 'resumo', 'habilidades'] as const;
+  const el = (id: string) => form.querySelector<HTMLInputElement>(`#op-${id}`)!;
+  const preencher = () => { for (const k of simples) el(k).value = data[k]; desenhar(); };
+  for (const k of simples) el(k).addEventListener('input', () => { data[k] = el(k).value as never; salvar(); });
+
+  type Lista = 'experiencias' | 'formacoes';
+  const CAMPOS: Record<Lista, { id: string; label: string; area?: boolean }[]> = {
+    experiencias: [{ id: 'empresa', label: 'Empresa' }, { id: 'cargo', label: 'Cargo' }, { id: 'periodo', label: 'Período (exemplo: 2021 a 2023)' }, { id: 'descricao', label: 'O que você fazia', area: true }],
+    formacoes: [{ id: 'curso', label: 'Curso' }, { id: 'instituicao', label: 'Escola ou faculdade' }, { id: 'periodo', label: 'Período (exemplo: 2018 a 2020)' }],
+  };
+  const NOME: Record<Lista, string> = { experiencias: 'Experiência', formacoes: 'Formação' };
+
+  function desenhar(foco?: [Lista, number]) {
+    for (const lista of Object.keys(CAMPOS) as Lista[]) {
+      const box = form.querySelector<HTMLElement>(`[data-lista="${lista}"]`)!;
+      const itens = data[lista] as Record<string, string>[];
+      box.replaceChildren(...itens.map((item, i) => {
+        const fs = document.createElement('fieldset');
+        const lg = document.createElement('legend'); lg.textContent = `${NOME[lista]} ${i + 1}`; fs.append(lg);
+        for (const c of CAMPOS[lista]) {
+          const f = document.createElement('div'); f.className = 'field';
+          const id = `${lista}-${i}-${c.id}`;
+          const lb = document.createElement('label'); lb.htmlFor = id; lb.textContent = c.label;
+          const inp = document.createElement(c.area ? 'textarea' : 'input') as HTMLInputElement;
+          if (!c.area) inp.type = 'text';
+          inp.id = id; inp.value = item[c.id] ?? '';
+          inp.addEventListener('input', () => { item[c.id] = inp.value; salvar(); });
+          f.append(lb, inp); fs.append(f);
+        }
+        const acoes = document.createElement('div'); acoes.className = 'acoes';
+        const b = (txt: string, label: string, fn: () => void, off = false) => {
+          const x = document.createElement('button'); x.type = 'button'; x.className = 'btn secondary'; x.textContent = txt;
+          x.setAttribute('aria-label', `${label} ${NOME[lista]} ${i + 1}`); x.disabled = off; x.addEventListener('click', fn); return x;
+        };
+        const mover = (d: number) => { [itens[i], itens[i + d]] = [itens[i + d], itens[i]]; salvar(); desenhar([lista, i + d]); };
+        acoes.append(
+          b('↑ Subir', 'Subir', () => mover(-1), i === 0),
+          b('↓ Descer', 'Descer', () => mover(1), i === itens.length - 1),
+          b('Tirar', 'Tirar', () => { itens.splice(i, 1); salvar(); desenhar([lista, Math.max(0, i - 1)]); }),
+        );
+        fs.append(acoes);
+        return fs;
+      }));
+    }
+    if (foco) form.querySelector<HTMLElement>(`#${foco[0]}-${foco[1]}-${CAMPOS[foco[0]][0].id}`)?.focus();
+  }
+
+  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-add]')) b.addEventListener('click', () => {
+    const lista = b.dataset.add as Lista;
+    (data[lista] as Record<string, string>[]).push(Object.fromEntries(CAMPOS[lista].map((c) => [c.id, ''])));
+    salvar(); desenhar([lista, data[lista].length - 1]);
+  });
+
+  root.querySelector('[data-apagar]')!.addEventListener('click', () => {
+    if (!confirm('Apagar todos os dados do currículo deste aparelho?')) return;
+    try { localStorage.removeItem(KEY); } catch { /* ignora */ }
+    data = vazio(); preencher(); saida.replaceChildren(); erro.textContent = '';
+    msg.textContent = 'Pronto: seus dados foram apagados deste aparelho.';
+  });
+
+  let url = '';
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    erro.textContent = ''; msg.textContent = 'Gerando o PDF…'; saida.replaceChildren();
+    try {
+      const { gerarCurriculo } = await import('../lib/doc-curriculo');
+      const bytes = await gerarCurriculo(data);
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'curriculo.pdf'; a.className = 'btn'; a.textContent = 'Baixar curriculo.pdf';
+      saida.append(a); msg.textContent = 'Pronto! Seu currículo está pronto para baixar.'; a.focus();
+    } catch (err) {
+      msg.textContent = ''; erro.textContent = err instanceof Error ? err.message : 'Não consegui gerar o PDF. Tente de novo.';
+    }
+  });
+
+  preencher();
+</script>
+
+<style>
+  .cv { display: grid; gap: 1.25rem; }
+  .passo { background: var(--surface); border-radius: var(--radius); padding: clamp(1rem, .8rem + 1vw, 1.6rem); box-shadow: var(--shadow-paper); }
+  .passo h2 { font-size: 1.35em; margin: 1.5rem 0 .75rem; }
+  .passo h2:first-child { margin-top: 0; }
+  .aviso { display: flex; gap: .6rem; align-items: flex-start; padding: .75rem 1rem; border-radius: 10px; background: color-mix(in srgb, var(--highlight) 30%, var(--surface)); }
+  .aviso :global(svg) { flex: none; margin-top: .2rem; }
+  .passo :global(fieldset) { border: 1px solid var(--line-strong); border-radius: 10px; padding: 1rem; margin: 0 0 1rem; }
+  .passo :global(legend) { font-weight: 700; padding-inline: .4rem; }
+  .acoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .5rem; }
+  .erro:empty { display: none; }
+</style>
