@@ -39,9 +39,9 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
       <button class="btn" type="button" data-iniciar>{isForm ? 'Gerar' : 'Começar'} <Icon name="ArrowRight" size={22} /></button>
       <p class="erro error-msg" role="alert" data-erro></p>
       <div class="progresso" data-progresso hidden>
-        <progress max="1" value="0"></progress>
-        <p aria-live="polite" data-rotulo>Preparando…</p>
+        <progress max="1" value="0" aria-labelledby="rotulo-progresso"></progress>
       </div>
+      <p class="rotulo" id="rotulo-progresso" aria-live="polite" data-rotulo></p>
       <div class="pronto" data-pronto hidden>
         <p class="ok" tabindex="-1" data-ok><Icon name="Check" size={24} /> Pronto! Seu arquivo está pronto para baixar.</p>
         <ul class="saidas" data-saidas></ul>
@@ -162,10 +162,10 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
           }
           return li;
         }));
-        prog.hidden = true; pronto.hidden = false;
+        prog.hidden = true; rotulo.textContent = ''; pronto.hidden = false;
         $('[data-ok]').focus();
       } catch (e) {
-        prog.hidden = true;
+        prog.hidden = true; rotulo.textContent = '';
         const msg = e instanceof Error ? e.message : '';
         erro.textContent = msg || 'Algo deu errado. Tente de novo; se continuar, tente com outro arquivo.';
       } finally {
@@ -199,6 +199,8 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
   .progresso { margin-top: 1rem; }
   progress { width: 100%; height: 1.1rem; accent-color: var(--primary); }
   .pronto { margin-top: 1rem; }
+  .ok :global(svg) { flex: none; }
+  .rotulo:empty { display: none; }
   .ok { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--success); font-size: 1.1em; }
   .saidas { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
   .saidas :global(a) { overflow-wrap: anywhere; text-align: center; }
