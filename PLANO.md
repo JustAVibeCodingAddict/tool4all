@@ -1,6 +1,6 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
-> Status: **Fase 0 (base) construída** — site com busca, "solte um arquivo", categorias e as 62 ferramentas marcadas "em breve". Próximo: Fase 1.
+> Status: **Fase 0 no ar** em https://tool4all.pedrolguedes16.workers.dev/ — site com busca, "solte um arquivo", categorias e as 62 ferramentas marcadas "em breve". Próximo: Fase 1.
 > Versão 5 — 02/12/2026. Regras do projeto em `CLAUDE.md` e equipe de 7 agentes em `.claude/agents/` (Fable proibido). Versão 4: hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
@@ -72,10 +72,10 @@ Sem cartão cadastrado, nenhum dos dois tem como cobrar nada, mesmo que algo dê
 ### O que eu preciso de você (quando eu avisar, na Fase 0)
 **Importante: nunca me mande senha.** Tudo é feito por conectores (você autoriza com um clique) ou por você clicando nos botões que eu indicar.
 
-1. **Deixar o repositório público** (exigência da licença e deixa os testes automáticos grátis). O dono vai fazer (02/12/2026).
+1. ✅ **Feito (02/12/2026).** **Deixar o repositório público** (exigência da licença e deixa os testes automáticos grátis).
    GitHub → *Settings* → *General* → lá embaixo, *Change visibility* → *Public*.
 2. **Criar uma conta grátis no Cloudflare** (`dash.cloudflare.com`, sem cartão).
-3. **Ligar o Cloudflare ao repositório (uma vez só, ~3 minutos):** no painel do Cloudflare → *Workers & Pages* → *Create* → *Import a repository* → autorizar o GitHub → escolher `tool4all` → conferir que o nome do projeto ficou **exatamente `tool4all`** (se for outro nome, a publicação falha) → *Deploy*. Só faça isso depois que a Fase 0 estiver na `main`. Eu deixo toda a configuração pronta dentro do repositório; você só confirma.
+3. ✅ **Feito (02/12/2026).** **Ligar o Cloudflare ao repositório (uma vez só, ~3 minutos):** no painel do Cloudflare → *Workers & Pages* → *Create* → *Import a repository* → autorizar o GitHub → escolher `tool4all` → conferir que o nome do projeto ficou **exatamente `tool4all`** (se for outro nome, a publicação falha) → *Deploy*. Só faça isso depois que a Fase 0 estiver na `main`. Eu deixo toda a configuração pronta dentro do repositório; você só confirma.
 4. ✅ **Conector do Cloudflare: feito** (02/12/2026). Conferi pela conexão que a conta está vazia (nenhum projeto ainda). Com ele eu confiro se a publicação deu certo sem te pedir print.
 
 **Hugging Face (só lá na Fase 3 ou 4):** criar uma conta grátis, para guardarmos uma cópia nossa dos motores de IA (assim não dependemos de outra pessoa manter os arquivos no ar). O **conector do Hugging Face já está ligado** (02/12/2026) — ele me ajuda a procurar e conferir os motores. Para *copiar* os motores para a sua conta, vou precisar de uma "chave de escrita" do Hugging Face, que você cola **no GitHub** (em *Settings → Secrets*), nunca aqui no chat. Eu passo o passo a passo na hora.
@@ -384,3 +384,6 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | CI roda em push de qualquer branch; build com `ASTRO_TELEMETRY_DISABLED=1` | Testar antes de chegar à `main`; nenhuma estatística sai nem da máquina de build. |
 | 02/12/2026 | Repositório vai ficar **público** (o dono confirmou depois de considerar deixar privado) | Atende a AGPL das peças da Fase 2, o link "Código aberto" do site funciona e os testes do GitHub ficam sem limite. |
 | 02/12/2026 | Cloudflare conferido pelo conector: conta ainda sem nenhum Worker; ligar o repositório fica com o dono (exige autorizar o app do GitHub no painel) | O conector não tem como criar a ligação com o GitHub. |
+| 02/12/2026 | Fase 0 conferida no ar (https://tool4all.pedrolguedes16.workers.dev/): Worker só com arquivos (sem script), cabeçalhos e `crossOriginIsolated` ok, 22 testes Playwright passando contra o site publicado, Lighthouse 100 nas 4 notas | Critério de pronto da Fase 0 cumprido. |
+| 02/12/2026 | Ambiente de nuvem pessoal `tool4all` criado com acesso só a `tool4all.pedrolguedes16.workers.dev` | Para o coordenador testar cada publicação no site de verdade. |
+| 02/12/2026 | `sitemap.xml` entra na Fase 1 (o endereço agora existe) | Pendência registrada na Fase 0. |
