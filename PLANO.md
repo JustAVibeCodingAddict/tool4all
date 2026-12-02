@@ -40,7 +40,7 @@ O único "custo" é para a pessoa: ferramentas pesadas baixam um "motor" na prim
 |---|---|---|
 | Hospedar o site | **Cloudflare** (plano grátis, só arquivos estáticos — tráfego ilimitado e sem cobrança) | R$ 0 |
 | Publicar automaticamente a cada mudança | Cloudflare conectado ao GitHub: cada mudança salva no repositório vai para o ar sozinha | R$ 0 |
-| Testes automáticos | GitHub Actions — grátis e sem limite em repositório público | R$ 0 |
+| Testes automáticos | GitHub Actions — repositório privado tem 2.000 minutos grátis por mês; sem cartão cadastrado, ao acabar só para (não cobra) | R$ 0 |
 | Processar os arquivos | No aparelho de quem usa | R$ 0 |
 | "Motores" grandes (Word→PDF, IA) | Servidores públicos gratuitos de arquivos: jsDelivr e Hugging Face. Quem baixa é o visitante, uma vez só | R$ 0 |
 | Inteligência artificial | Roda no aparelho de quem usa. **Nenhuma API paga** (nada de ChatGPT/Gemini cobrando por uso) | R$ 0 |
@@ -66,14 +66,13 @@ Sem cartão cadastrado, nenhum dos dois tem como cobrar nada, mesmo que algo dê
 | Anúncios | **Nenhum no lançamento** | Anúncio confunde pessoas mais velhas ("isso é o botão de baixar?"). |
 | Cadastro / login | **Nunca** | É exatamente o que irrita nos concorrentes. |
 | Coleta de dados | **Nenhuma**. Sem cookies. | LGPD simples e combina com a promessa de privacidade. |
-| Código aberto | **Sim** (licença AGPL-3.0), repositório **público** | Algumas peças que vamos usar exigem que o código seja público. E qualquer um pode conferir que o arquivo não sai do aparelho. |
+| Código aberto | Licença AGPL-3.0; repositório **privado** por decisão do dono (02/12/2026). Quando entrar peça AGPL (Fase 2), o código fica disponível para quem usa o site por um link de download no próprio site | Algumas peças que vamos usar exigem que o código seja público. E qualquer um pode conferir que o arquivo não sai do aparelho. |
 | Calculadoras | **Fora** | Como você pediu. |
 
 ### O que eu preciso de você (quando eu avisar, na Fase 0)
 **Importante: nunca me mande senha.** Tudo é feito por conectores (você autoriza com um clique) ou por você clicando nos botões que eu indicar.
 
-1. **Deixar o repositório público** (exigência da licença e deixa os testes automáticos grátis).
-   GitHub → *Settings* → *General* → lá embaixo, *Change visibility* → *Public*.
+1. ~~Deixar o repositório público~~ — **o dono preferiu manter privado** (02/12/2026). Antes da Fase 2 eu explico o que isso muda e peço a decisão final.
 2. **Criar uma conta grátis no Cloudflare** (`dash.cloudflare.com`, sem cartão).
 3. **Ligar o Cloudflare ao repositório (uma vez só, ~3 minutos):** no painel do Cloudflare → *Workers & Pages* → *Create* → *Import a repository* → autorizar o GitHub → escolher `tool4all` → conferir que o nome do projeto ficou **exatamente `tool4all`** (se for outro nome, a publicação falha) → *Deploy*. Só faça isso depois que a Fase 0 estiver na `main`. Eu deixo toda a configuração pronta dentro do repositório; você só confirma.
 4. ✅ **Conector do Cloudflare: feito** (02/12/2026). Conferi pela conexão que a conta está vazia (nenhum projeto ainda). Com ele eu confiro se a publicação deu certo sem te pedir print.
@@ -184,8 +183,8 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 ### Princípios
 - **Custo zero para o dono (regra dura, acima de qualquer outra decisão técnica):**
   - Sem backend, sem serverless functions, sem banco, sem API paga (nada de OpenAI/Gemini/remove.bg etc.).
-  - GitHub Actions só com runner padrão `ubuntu-latest` (grátis e ilimitado em repo público). **Nunca** "larger runners" (cobram até em repo público).
-  - Repo **público** obrigatório (AGPL + Actions grátis).
+  - GitHub Actions só com runner padrão `ubuntu-latest` (repo privado: 2.000 min/mês grátis; sem cartão, só para). **Nunca** "larger runners" (cobram sempre).
+  - Repo privado (decisão do dono). Peça AGPL usada no site obriga a oferecer o código a quem usa: fazer por link de download no próprio site a partir da Fase 2.
   - Nada de domínio pago; usar `*.workers.dev`.
   - **Cloudflare só com arquivos estáticos:** Worker *assets-only* (sem `main` no `wrangler.jsonc`, sem Functions, sem KV/D1/R2). Requisições a arquivos estáticos são grátis e ilimitadas; qualquer script no servidor entraria na cota do plano grátis — proibido sem falar com o dono. **Nunca ligar "Workers Caching" nem `run_worker_first`**: com eles cada visita passa a contar na cota (100 mil por dia no grátis) e o site pararia ao estourar.
   - Workers Builds no plano grátis: 3.000 minutos de build por mês, 1 build por vez, até 20 min cada. Build do site deve ficar em poucos minutos; não disparar builds à toa.
@@ -382,3 +381,5 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Fase 0 medida no Lighthouse (local): desempenho 99–100, acessibilidade 100, boas práticas 100, SEO 100 | Critério de pronto da Fase 0 (≥ 95). |
 | 02/12/2026 | CSP com `form-action 'none'` + teste sem JavaScript | Revisor de qualidade achou: sem JS, Enter num campo mandaria o texto (ex.: chave Pix) no endereço da página. |
 | 02/12/2026 | CI roda em push de qualquer branch; build com `ASTRO_TELEMETRY_DISABLED=1` | Testar antes de chegar à `main`; nenhuma estatística sai nem da máquina de build. |
+| 02/12/2026 | Repositório continua **privado** (decisão do dono); link "Código aberto" do rodapé e trecho da privacidade saem do site na Fase 1; antes da Fase 2 (primeira peça AGPL) o dono decide entre deixar o código baixável no site ou trocar as peças AGPL | O link quebraria para o visitante; AGPL exige oferecer o código a quem usa o site. |
+| 02/12/2026 | Cloudflare conferido pelo conector: conta ainda sem nenhum Worker; ligar o repositório fica com o dono (exige autorizar o app do GitHub no painel) | O conector não tem como criar a ligação com o GitHub. |
