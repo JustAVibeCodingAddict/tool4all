@@ -55,7 +55,7 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
   import { pegar } from '../lib/levar-arquivo';
 
   type Cfg = { id: string; input: 'file' | 'files' | 'form'; mainThread: boolean; weight: string };
-  type Out = { name: string; blob: Blob }[];
+  type Out = { name: string; blob: Blob; nota?: string }[];
   type Progress = (fraction: number, label: string) => void;
 
   const mb = (n: number) =>
@@ -169,8 +169,10 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
         // "Antes → depois" só quando é o mesmo tipo de arquivo (ex.: foto menor), não em conversões (Excel → CSV).
         const mesmo = files.length === 1 && out.length === 1 && files[0].type && files[0].type === out[0].blob.type;
         const antes = mesmo ? files[0].size : 0;
-        const items = await Promise.all(out.map(async ({ name, blob }) => {
+        const items = await Promise.all(out.map(async ({ name, blob, nota }) => {
           const li = document.createElement('li');
+          // Aviso da ferramenta sobre este resultado (ex.: "não coube no tamanho pedido").
+          if (nota) { const p = document.createElement('p'); p.className = 'nota'; p.textContent = nota; li.append(p); }
           const a = document.createElement('a');
           const url = URL.createObjectURL(blob); urls.push(url);
           // Prévia: imagem aparece; áudio/vídeo ganham player; texto curto (Pix copia e cola, QR lido, texto do PDF) aparece com "Copiar".
@@ -254,6 +256,7 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
   .saidas :global(p) { margin: .3rem 0 0; }
   .saidas :global(li) { display: grid; gap: .5rem; justify-items: start; }
   .saidas :global(label) { font-weight: 700; }
+  .saidas :global(.nota) { margin: 0; padding: .6rem .9rem; border-radius: 10px; background: color-mix(in srgb, var(--highlight) 35%, var(--surface)); font-weight: 700; }
   .saidas :global(textarea) { min-height: 6em; }
   .saidas :global(audio.previa) { width: min(100%, 28rem); }
   .saidas :global(.previa) { max-width: min(100%, 22rem); max-height: 22rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }

@@ -284,7 +284,8 @@ test('diminuir-pdf: cabe em 1 MB e, se não couber, avisa o tamanho', async ({ p
   await page.getByLabel('Tamanho que o PDF precisa ter').selectOption('outro');
   await page.getByLabel('Tamanho máximo em MB').fill('0.01');
   await page.getByRole('button', { name: 'Começar' }).click();
-  await expect(page.getByRole('link', { name: /NAO_COUBE_em_0_01mb/ })).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByText(/Não coube em 0,01 MB: o menor que consegui foi/)).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole('link', { name: /_menor_possivel\.pdf/ })).toBeVisible();
 });
 
 test('colocar-senha-pdf e tirar-senha-pdf: ida e volta, senha errada e PDF sem senha', async ({ page }) => {

@@ -15,7 +15,7 @@ export async function run(input: unknown, o: Record<string, unknown>, onProgress
   const alvoMB = o.alvo === 'outro' ? Number(o.outro) : Number(o.alvo);
   if (!(alvoMB > 0)) throw new Error('Escreva o tamanho máximo em MB, por exemplo 10.');
   const alvo = alvoMB * MB, base = semExt(file.name), rotulo = String(alvoMB).replace('.', '_');
-  if (file.size <= alvo) { onProgress(1, 'Já cabe no tamanho pedido.'); return [{ name: `${base}_${rotulo}mb.pdf`, blob: file }]; }
+  if (file.size <= alvo) { onProgress(1, 'Já cabe no tamanho pedido.'); return [{ name: `${base}_${rotulo}mb.pdf`, blob: file, nota: `Este PDF já cabia em ${rotulo.replace('_', ',')} MB, então não mudei nada.` }]; }
   const dados = new Uint8Array(await file.arrayBuffer());
   let melhor: Uint8Array | undefined;
   for (const [i, nivel] of NIVEIS.entries()) {
@@ -34,9 +34,9 @@ export async function run(input: unknown, o: Record<string, unknown>, onProgress
   onProgress(1, 'Pronto!');
   if (!melhor || melhor.length >= file.size) throw new Error('Este PDF já está o menor possível: não consegui diminuir mais.');
   if (melhor.length > alvo) {
-    // A tela só mostra o nome do arquivo no fim, então o aviso de que não coube vai nele.
-    const tam = (melhor.length / MB).toFixed(1).replace('.', '_');
-    return [{ name: `${base}_NAO_COUBE_em_${rotulo}mb_ficou_${tam}mb.pdf`, blob: pdfBlob(melhor) }];
+    const tam = (melhor.length / MB).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    return [{ name: `${base}_menor_possivel.pdf`, blob: pdfBlob(melhor),
+      nota: `Não coube em ${rotulo.replace('_', ',')} MB: o menor que consegui foi ${tam} MB. Tente dividir o PDF (ferramenta “Separar PDF”) ou diminuir as fotos antes.` }];
   }
   return [{ name: `${base}_${rotulo}mb.pdf`, blob: pdfBlob(melhor) }];
 }

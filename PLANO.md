@@ -285,7 +285,7 @@ export async function run(
   input: File[] | Record<string, unknown>,
   options: Record<string, unknown>,
   onProgress: (fraction: number, label: string) => void,
-): Promise<{ name: string; blob: Blob }[]>
+): Promise<{ name: string; blob: Blob; nota?: string }[]>  // nota: aviso mostrado junto do resultado
 ```
 A página-modelo cuida de entrada, passos, aviso de motor, checagem do aparelho, progresso, erro e download.
 - Ajustes (passo ②) e formulários (ferramentas de "criar") são declarados em `tools.ts` no campo `options` (tipos: select, number, text, textarea, checkbox, color). O `run` recebe os valores em `options` (e em `input`, se `input: 'form'`).
@@ -401,3 +401,5 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Motores copiados de node_modules para `public/motores/<pacote>@<versão>/` por `scripts/motores.mjs` na hora do build (fora do git), com cache de 1 ano e trava de 25 MiB por arquivo | Evita 200 MB no repositório e respeita o limite do Cloudflare. |
 | 02/12/2026 | Vídeo só com WebCodecs (mediabunny); sem ffmpeg.wasm por enquanto | O núcleo do ffmpeg.wasm tem 31 MB (passa do limite de 25 MiB do Cloudflare) e exigiria CDN + isolamento. Navegador sem suporte recebe mensagem clara. |
 | 02/12/2026 | Aceito o alerta do `zod` 3 dentro do @imgly (esgotar memória com coleções enormes) | O zod só valida a configuração escrita por nós, nunca dado da pessoa; não há como explorar. Rever quando o @imgly atualizar. |
+| 02/12/2026 | Contrato do `run` ganhou `nota?` opcional no resultado (aviso visível junto do link); coordenador aplicou em diminuir-pdf ("não coube" e "já cabia"), arquivo do construtor de PDF | Antes o aviso de "não coube" só aparecia no nome do arquivo. |
+| 02/12/2026 | Abrir RAR/7z sem senha por enquanto (libarchive só decifra ZIP); arquivo com senha recebe aviso indicando 7-Zip/WinRAR | Campo de senha que não funciona enganaria a pessoa. |
