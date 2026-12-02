@@ -23,6 +23,15 @@ async function lerQr(png: Buffer): Promise<string> {
   const [r] = await readBarcodes({ data: new Uint8ClampedArray(img.data), width: img.width, height: img.height, colorSpace: 'srgb' } as ImageData, { formats: ['QRCode'] });
   return r?.text ?? '';
 }
+/** Texto do PDF (pdf.js em Node), sem espaços, para não depender de onde a linha quebra. */
+async function textoPdf(pdf: Buffer): Promise<string> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(pdf), isEvalSupported: false }).promise;
+  let t = '';
+  for (let n = 1; n <= doc.numPages; n++) t += (await (await doc.getPage(n)).getTextContent()).items.map((i) => ('str' in i ? i.str : '')).join('');
+  return t.replace(/\s/g, '');
+}
+const sem = (s: string) => s.replace(/\s/g, '');
 const gerar = (page: Page) => page.getByRole('button', { name: 'Gerar' }).click();
 const link = (page: Page, nome: string) => page.getByRole('link', { name: new RegExp(`Baixar ${nome.replace('.', '\\.')}`) });
 
@@ -186,8 +195,12 @@ test('recibo: PDF válido com o valor por extenso', async ({ page }) => {
   await page.getByLabel('Referente a').fill('aluguel de março');
   await page.getByLabel(/Nome de quem recebeu/).fill('Maria Souza');
   await gerar(page);
-  const pdf = await PDFDocument.load(await baixar(page, link(page, 'recibo.pdf')));
-  expect(pdf.getPageCount()).toBe(1);
+  const bytes = await baixar(page, link(page, 'recibo.pdf'));
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  const txt = await textoPdf(bytes);
+  expect(txt).toContain(sem('mil e quinhentos reais e cinquenta centavos'));
+  expect(txt).toContain(sem('João da Silva'));
+  expect(txt).toContain(sem('Maria Souza'));
 });
 
 test('recibo: pede o valor e o nome', async ({ page }) => {
@@ -212,8 +225,11 @@ test('curriculo: preenche, gera PDF, guarda rascunho só no aparelho e apaga', a
   await page.getByRole('button', { name: 'Subir Experiência 2' }).click();
   await expect(page.getByLabel('Empresa').first()).toHaveValue('Loja do Bairro');
   await page.getByRole('button', { name: /Gerar currículo/ }).click();
-  const pdf = await PDFDocument.load(await baixar(page, page.getByRole('link', { name: /Baixar curriculo\.pdf/ })));
-  expect(pdf.getPageCount()).toBe(1);
+  const bytes = await baixar(page, page.getByRole('link', { name: /Baixar curriculo\.pdf/ }));
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  const txt = await textoPdf(bytes);
+  expect(txt).toContain(sem('Maria José da Silva'));
+  expect(txt).toContain(sem('Loja do Bairro'));
 
   await page.reload();
   await expect(page.getByLabel('Nome completo')).toHaveValue('Maria José da Silva');
