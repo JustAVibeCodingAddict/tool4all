@@ -5,8 +5,7 @@ interface Props { f: Field }
 const { f } = Astro.props;
 const id = `op-${f.id}`;
 const help = f.help ? `${id}-ajuda` : undefined;
-// autocomplete off: senha, CPF e chave Pix não ficam no histórico de formulários do navegador.
-const common = { id, name: f.id, required: f.required, 'aria-describedby': help, autocomplete: 'off' };
+const common = { id, name: f.id, required: f.required, 'aria-describedby': help };
 ---
 <div class="field" data-show-if={f.showIf ? JSON.stringify(f.showIf) : undefined}>
   {f.type === 'checkbox' ? (

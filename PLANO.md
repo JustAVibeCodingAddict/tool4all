@@ -285,7 +285,7 @@ export async function run(
   input: File[] | Record<string, unknown>,
   options: Record<string, unknown>,
   onProgress: (fraction: number, label: string) => void,
-): Promise<{ name: string; blob: Blob; nota?: string }[]>  // nota: aviso mostrado junto do resultado
+): Promise<{ name: string; blob: Blob }[]>
 ```
 A página-modelo cuida de entrada, passos, aviso de motor, checagem do aparelho, progresso, erro e download.
 - Ajustes (passo ②) e formulários (ferramentas de "criar") são declarados em `tools.ts` no campo `options` (tipos: select, number, text, textarea, checkbox, color). O `run` recebe os valores em `options` (e em `input`, se `input: 'form'`).
@@ -397,14 +397,3 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Coordenador aumentou para 60 s o tempo de 2 testes do áudio do WhatsApp (arquivo do construtor de áudio) | Sugestão do revisor de qualidade: passavam perto de 30 s com a máquina carregada. |
 | 02/12/2026 | Cores fixas #fff/#000 no canvas de cortar/borrar foto e assinar PDF são exceção aos tokens | É o "papel" do desenho, precisa ser igual nos dois temas. |
 | 02/12/2026 | Fase 1 publicada e conferida no ar: Workers Builds e CI verdes; 161 testes contra o site publicado (2 que estouraram tempo com 4 processos em paralelo passaram 6 de 6 ao repetir) | Critério de pronto; pendente o teste manual em Android/iPhone e o Pix num app de banco. |
-| 02/12/2026 | Fase 2: motores escolhidos — Ghostscript WASM (@jspawn/ghostscript-wasm, AGPL, 16 MB), qpdf-wasm (ISC, 1,3 MB; mupdf ficou de fora por ser 10x maior), tesseract.js 7 + core + `por` (Apache/MIT), @imgly/background-removal 1.7 + data (AGPL; modelo em pedaços de 4 MB), libarchive.js (MIT), gifenc (MIT) | Plano, seção Bibliotecas; tudo servido pelo próprio site, nada de CDN. |
-| 02/12/2026 | Motores copiados de node_modules para `public/motores/<pacote>@<versão>/` por `scripts/motores.mjs` na hora do build (fora do git), com cache de 1 ano e trava de 25 MiB por arquivo | Evita 200 MB no repositório e respeita o limite do Cloudflare. |
-| 02/12/2026 | Vídeo só com WebCodecs (mediabunny); sem ffmpeg.wasm por enquanto | O núcleo do ffmpeg.wasm tem 31 MB (passa do limite de 25 MiB do Cloudflare) e exigiria CDN + isolamento. Navegador sem suporte recebe mensagem clara. |
-| 02/12/2026 | Aceito o alerta do `zod` 3 dentro do @imgly (esgotar memória com coleções enormes) | O zod só valida a configuração escrita por nós, nunca dado da pessoa; não há como explorar. Rever quando o @imgly atualizar. |
-| 02/12/2026 | Contrato do `run` ganhou `nota?` opcional no resultado (aviso visível junto do link); coordenador aplicou em diminuir-pdf ("não coube" e "já cabia"), arquivo do construtor de PDF | Antes o aviso de "não coube" só aparecia no nome do arquivo. |
-| 02/12/2026 | Abrir RAR/7z sem senha por enquanto (libarchive só decifra ZIP); arquivo com senha recebe aviso indicando 7-Zip/WinRAR | Campo de senha que não funciona enganaria a pessoa. |
-| 02/12/2026 | Remover fundo/3x4: só o MODELO do @imgly (pacote -data, "small" isnet_quint8, 44 MB) rodando direto no onnxruntime-web 1.21.0 (fixado), CPU/WASM, 1 thread; o código do @imgly foi retirado do projeto (usa `new Function`, barrado pela CSP) — com isso o alerta do zod deixou de existir | Relatório do construtor de fotos; WebGPU e isolamento ficam para quando houver medição em celular real. |
-| 02/12/2026 | libarchive.wasm traz OpenSSL 1.0.2s, bzip2, zlib e xz: avisos e textos completos na página de créditos (textos guardados em src/data/licencas/, copiados do Debian). A licença OpenSSL 1.x é tida como incompatível com GPL/AGPL pela FSF; aceito porque o libarchive roda como programa separado (Web Worker próprio, só troca mensagens com o nosso código) | Reprovação do revisor de qualidade na Fase 2. Se um dia houver dúvida jurídica, trocar o motor de RAR. |
-| 02/12/2026 | Ajustes do coordenador em arquivos de construtores (registrados): onnxruntime-web/wasm em imagem-fundo.ts (tira 48 MB do deploy), qpdf com `--user-password=` em colocar-senha-pdf.ts (senha começando com "-"), foco volta ao botão após erro em audio-cortar-page.ts | Sugestões dos revisores, mudanças de 1 linha. |
-| 02/12/2026 | Campos da página-modelo com `autocomplete="off"`; build confere o limite de 25 MiB também no `dist` | Senha/CPF/chave Pix não ficam no histórico do navegador; limite do Cloudflare garantido no site inteiro. |
-| 02/12/2026 | `@` nos caminhos de /motores/ gera um redirecionamento 307 no Cloudflare (uma volta a mais por arquivo); fica para depois | Funciona e é grátis; trocar exigiria mexer no código de todos os grupos. |

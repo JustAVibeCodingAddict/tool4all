@@ -4,7 +4,7 @@ import type { PDFDocument, PDFFont } from 'pdf-lib';
 export type Saida = { name: string; blob: Blob }[];
 export type Progresso = (fraction: number, label: string) => void;
 
-export const MSG_SENHA = 'Este PDF tem senha. Tire a senha primeiro (ferramenta “Tirar senha do PDF”).';
+export const MSG_SENHA = 'Este PDF tem senha. Tire a senha primeiro (ferramenta “Tirar senha do PDF”, em breve).';
 export const MSG_ABRIR = 'Não consegui abrir este PDF. Ele pode estar danificado; tente com outro arquivo.';
 
 /** Nome do arquivo sem a extensão. */
