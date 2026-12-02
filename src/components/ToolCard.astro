@@ -1,0 +1,47 @@
+---
+import type { Tool } from '../data/tools';
+import { kindLabel, weightLabel } from '../data/tools';
+import Icon from './Icon.astro';
+interface Props { tool: Tool; tag?: 'li' | 'div' }
+const { tool, tag: Tag = 'li' } = Astro.props;
+const weightIcon = { leve: 'Feather', medio: 'Package', pesado: 'HardDriveDownload' }[tool.weight];
+---
+<Tag class="card" data-id={tool.id} style={`--c: var(--t-${tool.kind})`}>
+  <a href={`/${tool.id}/`}>
+    <span class="kind">{kindLabel[tool.kind]}</span>
+    <span class="name">{tool.name}</span>
+    <span class="desc">{tool.description}</span>
+    <span class="meta">
+      <span class="chip">{tool.chip}</span>
+      {!tool.ready && <span class="badge soon">Em breve</span>}
+      <span class="badge"><Icon name={weightIcon} size={18} />{weightLabel[tool.weight]}</span>
+      {tool.ai && <span class="badge ai"><Icon name="Sparkles" size={18} />IA no aparelho</span>}
+    </span>
+  </a>
+</Tag>
+
+<style>
+  .card { filter: drop-shadow(0 6px 14px rgb(31 35 40 / .10)); }
+  .card a {
+    --fold: 22px;
+    position: relative; display: flex; flex-direction: column; gap: .35rem; height: 100%;
+    padding: 1rem 1.1rem 1.1rem; min-height: var(--tap);
+    background: var(--surface); color: var(--ink); text-decoration: none;
+    border-radius: var(--radius); border-top: 6px solid var(--c);
+    clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+    transition: transform .2s var(--ease);
+  }
+  /* canto dobrado da folha */
+  .card a::after {
+    content: ''; position: absolute; top: -6px; right: 0; width: calc(var(--fold) + 0px); height: calc(var(--fold) + 6px);
+    background: linear-gradient(225deg, transparent 50%, var(--line) 50%);
+  }
+  .card a:hover { transform: translateY(-2px); }
+  .card a:hover .name { text-decoration: underline; text-underline-offset: .15em; }
+  .card a:focus-visible { outline: none; }
+  .card:has(a:focus-visible) { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: var(--radius); }
+  .kind { font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+  .name { font-family: var(--font-head); font-weight: 700; font-size: 1.15em; line-height: 1.2; }
+  .desc { color: var(--ink-soft); font-size: .95em; line-height: 1.45; }
+  .meta { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin-top: auto; padding-top: .4rem; }
+</style>

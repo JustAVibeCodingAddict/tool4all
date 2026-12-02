@@ -1,0 +1,100 @@
+---
+// Moldura de toda página de ferramenta: título, selos, passos, perguntas frequentes e relacionadas.
+// Página própria (customPage) passa a interface no slot; as outras usam o ToolRunner.
+import Base from './Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import ToolRunner from '../components/ToolRunner.astro';
+import Icon from '../components/Icon.astro';
+import { tools, categoryById, kindLabel, weightLabel, type Tool } from '../data/tools';
+
+interface Props { tool: Tool }
+const { tool } = Astro.props;
+const cat = categoryById(tool.category)!;
+const related = tools.filter((t) => t.category === tool.category && t.id !== tool.id)
+  .sort((a, b) => Number(b.ready) - Number(a.ready)).slice(0, 4);
+const prontas = tools.filter((t) => t.ready && t.id !== tool.id).slice(0, 4);
+
+const faq = [
+  ...(tool.faq ?? []),
+  { q: 'É grátis mesmo? Tem limite?', a: 'É grátis de verdade e sem limite de uso. Não tem cadastro, nem marca d’água, nem versão paga.' },
+  { q: 'Meu arquivo é enviado para algum lugar?', a: 'Não. Tudo é feito no seu próprio celular ou computador, dentro do navegador. O arquivo não sai do seu aparelho.' },
+  ...(tool.engineMB && tool.engineMB > 5
+    ? [{ q: 'Por que baixa alguma coisa na primeira vez?', a: `Esta ferramenta usa um “motor” de cerca de ${tool.engineMB} MB, que o navegador baixa uma vez e guarda. Nas próximas vezes abre mais rápido.` }]
+    : []),
+];
+const jsonld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+const weightIcon = { leve: 'Feather', medio: 'Package', pesado: 'HardDriveDownload' }[tool.weight];
+const custom = Astro.slots.has('default');
+---
+<Base title={tool.title} description={tool.description}>
+  <div class="wrap">
+    <nav aria-label="Você está em" class="trilha">
+      <a href="/">Início</a> <span aria-hidden="true">›</span> <a href={`/categoria/${cat.id}/`}>{cat.name}</a>
+    </nav>
+    <header class="cab" style={`--c: var(--t-${tool.kind})`}>
+      <h1>{tool.title}</h1>
+      <p class="lead">{tool.description}</p>
+      <p class="selos">
+        <span class="chip">{tool.chip}</span>
+        <span class="badge"><Icon name={weightIcon} size={18} />{weightLabel[tool.weight]}{tool.engineMB ? ` · baixa ${tool.engineMB} MB na 1ª vez` : ''}</span>
+        {tool.ai && <span class="badge ai"><Icon name="Sparkles" size={18} />IA no seu aparelho</span>}
+        <span class="badge"><Icon name="ShieldCheck" size={18} />Arquivo não sai do aparelho</span>
+        <span class="sr-only">Tipo: {kindLabel[tool.kind]}</span>
+      </p>
+    </header>
+
+    {tool.ready ? (custom ? <slot /> : <ToolRunner tool={tool} />) : (
+      <section class="embreve" aria-labelledby="embreve-t">
+        <h2 id="embreve-t"><Icon name="Clock" size={28} /> Em breve</h2>
+        <p>Esta ferramenta ainda está sendo construída. Volte em alguns dias: ela vai ser grátis e sem limite, como todas daqui.</p>
+        {prontas.length > 0 && <p>Enquanto isso, veja as que já funcionam:</p>}
+        {prontas.length > 0 && <ul class="grid">{prontas.map((t) => <ToolCard tool={t} />)}</ul>}
+        <p><a class="btn secondary" href="/">Ver todas as ferramentas</a></p>
+      </section>
+    )}
+
+    <section class="section" aria-labelledby="como-t">
+      <h2 id="como-t">Como usar</h2>
+      <ol class="como">
+        <li>{tool.input === 'form' ? 'Preencha os campos.' : tool.input === 'record' ? 'Clique em gravar e permita o acesso quando o navegador perguntar.' : 'Escolha o arquivo ou solte-o na área indicada.'}</li>
+        <li>Ajuste o que quiser.</li>
+        <li>Baixe o resultado. Pronto.</li>
+      </ol>
+    </section>
+
+    <section class="section" aria-labelledby="faq-t">
+      <h2 id="faq-t">Perguntas frequentes</h2>
+      {faq.map((f) => (
+        <details class="faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    {related.length > 0 && (
+      <section class="section" aria-labelledby="rel-t">
+        <h2 id="rel-t">Ferramentas parecidas</h2>
+        <ul class="grid">{related.map((t) => <ToolCard tool={t} />)}</ul>
+      </section>
+    )}
+  </div>
+  <script type="application/ld+json" is:inline set:html={jsonld} />
+</Base>
+
+<style>
+  .trilha { padding-top: 1.25rem; font-size: .95em; }
+  .trilha a { display: inline-block; padding-block: .6rem; }
+  .cab { padding-block: .5rem 1.5rem; }
+  .selos { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+  .embreve { background: var(--surface); border-radius: var(--radius); padding: clamp(1rem, .8rem + 1vw, 1.6rem); box-shadow: var(--shadow-paper); border-left: 6px solid var(--highlight); }
+  .embreve h2 { display: flex; align-items: center; gap: .5rem; }
+  .como { padding-left: 1.4em; }
+  .como li { margin-bottom: .4rem; }
+  .faq { background: var(--surface); border-radius: 10px; margin-bottom: .6rem; border: 1px solid var(--line); }
+  .faq summary { cursor: pointer; font-weight: 700; padding: .75rem 1rem; min-height: var(--tap); }
+  .faq p { padding: 0 1rem 1rem; margin: 0; }
+</style>

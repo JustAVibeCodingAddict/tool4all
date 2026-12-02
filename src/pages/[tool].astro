@@ -1,0 +1,11 @@
+---
+import ToolLayout from '../layouts/Tool.astro';
+import { tools, type Tool } from '../data/tools';
+
+// Ferramenta com página própria (customPage) e pronta fica em src/pages/<id>.astro; antes disso mostra "em breve" aqui.
+export function getStaticPaths() {
+  return tools.filter((t) => !(t.customPage && t.ready)).map((tool) => ({ params: { tool: tool.id }, props: { tool } }));
+}
+const { tool } = Astro.props as { tool: Tool };
+---
+<ToolLayout tool={tool} />

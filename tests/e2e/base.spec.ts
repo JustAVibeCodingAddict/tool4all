@@ -1,0 +1,103 @@
+import { test, expect } from '@playwright/test';
+
+// Nenhum pedido pode sair para fora do site (trava de privacidade).
+test.beforeEach(async ({ page, baseURL }) => {
+  page.on('request', (r) => {
+    const u = r.url();
+    if (!u.startsWith(baseURL!) && !u.startsWith('blob:') && !u.startsWith('data:')) throw new Error(`Pedido para fora do site: ${u}`);
+  });
+});
+
+test('início: busca acha ferramenta pelo jeito popular de escrever', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('O que você precisa');
+  await page.getByLabel('O que você precisa fazer?').fill('áudio do zap');
+  const first = page.locator('#busca-lista li').first();
+  await expect(first).toContainText('Áudio do WhatsApp para MP3');
+  await expect(page.locator('#busca-status')).toContainText('encontrada');
+  await page.getByLabel('O que você precisa fazer?').fill('xyzwq');
+  await expect(page.locator('#busca-nada')).toBeVisible();
+});
+
+test('início: solte um arquivo mostra o que dá para fazer', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solte-arquivo').setInputFiles('tests/fixtures/exemplo.pdf');
+  await expect(page.locator('#solte-titulo-res')).toContainText('exemplo.pdf');
+  await expect(page.locator('#solte-lista')).toContainText('Juntar PDFs');
+  await expect(page.locator('#solte-lista')).toContainText('Diminuir PDF');
+  await expect(page.locator('#solte-lista')).not.toContainText('Converter foto');
+});
+
+test('início: as 11 categorias e as mais usadas', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.cats li')).toHaveCount(11);
+  await expect(page.locator('section:has(#mais-titulo) .card')).toHaveCount(8);
+  await page.locator('.cats a[href="/categoria/audio/"]').click();
+  await expect(page).toHaveURL(/\/categoria\/audio\/$/);
+  await expect(page.locator('.card')).toHaveCount(11);
+});
+
+test('ferramenta ainda não pronta mostra "em breve"', async ({ page }) => {
+  await page.goto('/juntar-pdf/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Juntar PDF grátis e sem limite');
+  await expect(page.getByRole('heading', { name: 'Em breve' })).toBeVisible();
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+});
+
+test('página-modelo: escolher, ajustar, baixar (com ferramenta de exemplo no worker)', async ({ page }) => {
+  await page.goto('/teste-modelo/');
+  await page.locator('#entrada').setInputFiles('tests/fixtures/exemplo.txt');
+  await expect(page.locator('.arquivos')).toContainText('exemplo.txt');
+  await page.getByLabel('Letras').selectOption('maiusculas');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const link = page.getByRole('link', { name: /Baixar exemplo_convertido\.txt/ });
+  await expect(link).toBeVisible();
+  await expect(page.getByText('Pronto! Seu arquivo está pronto para baixar.')).toBeFocused();
+  const download = await Promise.all([page.waitForEvent('download'), link.click()]).then(([d]) => d);
+  const text = await (await download.createReadStream()).toArray();
+  expect(Buffer.concat(text).toString()).toBe('OLÁ MUNDO\n');
+});
+
+test('página-modelo: avisa quando falta escolher o arquivo', async ({ page }) => {
+  await page.goto('/teste-modelo/');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Escolha um arquivo primeiro (passo 1).');
+});
+
+test('isolamento (COOP/COEP) ligado só onde precisa', async ({ page }) => {
+  await page.goto('/teste-isolamento/');
+  await expect(page.locator('#iso')).toHaveText('sim');
+  await page.goto('/');
+  expect(await page.evaluate(() => self.crossOriginIsolated)).toBe(false);
+});
+
+test('privacidade, 404 e botão de letra maior', async ({ page }) => {
+  await page.goto('/privacidade/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacidade');
+  const res = await page.goto('/nao-existe/');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Não achei esta página');
+  const aplus = page.getByRole('button', { name: 'Letra maior' });
+  await aplus.click();
+  await expect(aplus).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/grande/);
+});
+
+test('sem rolagem para o lado e sem erro no console', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const url of ['/', '/juntar-pdf/', '/categoria/fotos/', '/privacidade/', '/teste-modelo/']) {
+    await page.goto(url);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, url).toBeLessThanOrEqual(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('avisos escondidos ficam escondidos', async ({ page }) => {
+  await page.goto('/teste-modelo/');
+  await expect(page.locator('[data-aparelho]')).toBeHidden();
+  await expect(page.locator('[data-progresso]')).toBeHidden();
+});

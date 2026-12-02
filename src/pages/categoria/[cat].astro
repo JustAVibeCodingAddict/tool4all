@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { categories, tools, type Category } from '../../data/tools';
+
+export function getStaticPaths() {
+  return categories.map((cat) => ({ params: { cat: cat.id }, props: { cat } }));
+}
+const { cat } = Astro.props as { cat: Category };
+const list = tools.filter((t) => t.category === cat.id).sort((a, b) => Number(b.ready) - Number(a.ready));
+---
+<Base title={`${cat.name} — grátis e sem limite`} description={cat.description}>
+  <div class="wrap">
+    <nav aria-label="Você está em" class="trilha"><a href="/">Início</a> <span aria-hidden="true">›</span> {cat.name}</nav>
+    <h1>{cat.name}</h1>
+    <p class="lead">{cat.description}</p>
+    <ul class="grid">{list.map((t) => <ToolCard tool={t} />)}</ul>
+  </div>
+</Base>
+<style>
+  .trilha { padding-block: 1.25rem .5rem; font-size: .95em; }
+  .trilha a { display: inline-block; padding-block: .6rem; }
+  .lead { margin-bottom: 2rem; }
+</style>

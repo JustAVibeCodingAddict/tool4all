@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import DropZone from '../components/DropZone.astro';
+import Icon from '../components/Icon.astro';
+import { tools, categories, popular, toolById } from '../data/tools';
+const mais = popular.map((id) => toolById(id)!);
+---
+<Base title="Arquivo Livre — ferramentas de PDF, foto, áudio e vídeo grátis e sem limite" description="Juntar PDF, diminuir foto para KB, áudio do WhatsApp para MP3, QR code do Pix e mais. Grátis de verdade, sem cadastro, e o arquivo não sai do seu aparelho.">
+  <section class="hero">
+    <div class="wrap">
+      <form class="busca" role="search" id="busca-form">
+        <h1><label for="busca">O que você precisa <span class="mark">fazer?</span></label></h1>
+        <div class="caixa">
+          <Icon name="Search" size={26} />
+          <input type="search" id="busca" name="q" autocomplete="off" enterkeyhint="search"
+            placeholder="Ex.: áudio do zap, foto 3x4, juntar PDF" aria-describedby="busca-dica" />
+        </div>
+        <p id="busca-dica" class="soft">Escreva do seu jeito. As ferramentas aparecem logo abaixo.</p>
+      </form>
+      <p class="sr-only" aria-live="polite" id="busca-status"></p>
+      <div id="busca-resultado" hidden>
+        <ul class="grid" id="busca-lista"></ul>
+        <p id="busca-nada" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="solte" aria-labelledby="solte-titulo">
+    <h2 id="solte-titulo">Não sabe o nome? Mostre o arquivo</h2>
+    <DropZone id="solte-arquivo" title="Solte um arquivo aqui e eu mostro o que dá para fazer com ele"
+      hint="O arquivo não é enviado para lugar nenhum: eu só olho o tipo dele." />
+    <div id="solte-resultado" hidden>
+      <p class="sr-only" aria-live="polite" id="solte-status"></p>
+      <h3 id="solte-titulo-res" tabindex="-1"></h3>
+      <ul class="grid" id="solte-lista"></ul>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="mais-titulo">
+    <h2 id="mais-titulo">As mais usadas</h2>
+    <ul class="grid">{mais.map((t) => <ToolCard tool={t} />)}</ul>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cat-titulo">
+    <h2 id="cat-titulo">Todas as ferramentas, por assunto</h2>
+    <ul class="cats">
+      {categories.map((c) => (
+        <li style={`--c: var(--t-${c.kind})`}>
+          <a href={`/categoria/${c.id}/`}>
+            <Icon name={c.icon} size={30} />
+            <span class="n">{c.name}</span>
+            <span class="d">{c.description}</span>
+            <span class="q">{tools.filter((t) => t.category === c.id).length} ferramentas</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Cartões de todas as ferramentas, copiados pela busca e pelo "solte um arquivo" -->
+  <template id="cartoes">{tools.map((t) => <ToolCard tool={t} />)}</template>
+</Base>
+
+<script>
+  import { tools, kindLabel } from '../data/tools';
+  import { searchTools, toolsForFile } from '../lib/search';
+
+  const tpl = document.getElementById('cartoes') as HTMLTemplateElement;
+  const card = (id: string) => tpl.content.querySelector(`[data-id="${id}"]`)!.cloneNode(true);
+  const plural = (n: number) => (n === 1 ? '1 ferramenta' : `${n} ferramentas`);
+
+  // Busca enquanto escreve
+  const input = document.getElementById('busca') as HTMLInputElement;
+  const box = document.getElementById('busca-resultado')!;
+  const list = document.getElementById('busca-lista')!;
+  const nada = document.getElementById('busca-nada')!;
+  const status = document.getElementById('busca-status')!;
+  const show = () => {
+    const q = input.value.trim();
+    box.hidden = !q;
+    if (!q) { status.textContent = ''; return; }
+    const found = searchTools(q, tools).slice(0, 12);
+    list.replaceChildren(...found.map((t) => card(t.id)));
+    nada.hidden = found.length > 0;
+    nada.textContent = `Não achei nada com “${q}”. Tente outras palavras, como “PDF”, “foto”, “áudio” ou “vídeo”, ou veja os assuntos mais abaixo.`;
+    status.textContent = found.length ? `${plural(found.length)} encontrada${found.length === 1 ? '' : 's'}.` : 'Nenhuma ferramenta encontrada.';
+  };
+  let timer = 0;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(show, 120); });
+  document.getElementById('busca-form')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    show();
+    list.querySelector('a')?.focus();
+  });
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) { input.value = q0; show(); }
+
+  // Solte um arquivo: só olha nome e tipo; o arquivo não sai do aparelho.
+  const mb = (n: number) => (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
+  document.getElementById('solte')!.addEventListener('arquivos', (e) => {
+    const file = (e as CustomEvent<File[]>).detail[0];
+    const found = toolsForFile(file, tools);
+    const res = document.getElementById('solte-resultado')!;
+    const title = document.getElementById('solte-titulo-res')!;
+    res.hidden = false;
+    const tipo = found[0] && found[0].id !== 'criar-zip' ? kindLabel[found[0].kind] + ', ' : '';
+    title.textContent = `Com “${file.name}” (${tipo}${mb(file.size)}) você pode:`;
+    document.getElementById('solte-lista')!.replaceChildren(...found.map((t) => card(t.id)));
+    document.getElementById('solte-status')!.textContent = `${plural(found.length)} para este arquivo.`;
+    title.focus();
+  });
+</script>
+
+<style>
+  .hero { padding-block: clamp(2rem, 1.5rem + 3vw, 4rem) 1rem; }
+  .busca h1 { margin-bottom: .6rem; }
+  .busca label { cursor: text; }
+  .caixa { position: relative; max-width: 46rem; }
+  .caixa :global(svg) { position: absolute; left: 1rem; top: 50%; translate: 0 -50%; color: var(--ink-soft); pointer-events: none; }
+  .caixa input {
+    min-height: 64px; padding-left: 3.4rem; font-size: 1.15em; border-radius: 999px; border-width: 3px;
+    box-shadow: var(--shadow-paper);
+  }
+  .caixa input:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; border-color: var(--primary); }
+  .busca p { margin-top: .6rem; }
+  #busca-resultado { margin-top: 1.5rem; }
+  #busca-nada { font-size: 1.05em; }
+  #solte-resultado { margin-top: 1.5rem; }
+  #solte-titulo-res { overflow-wrap: anywhere; }
+  .cats { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .cats a {
+    display: grid; grid-template-columns: auto 1fr; gap: .2rem .9rem; align-items: start; height: 100%;
+    padding: 1.1rem 1.2rem; background: var(--surface); color: var(--ink); text-decoration: none;
+    border-radius: var(--radius); border-left: 6px solid var(--c); box-shadow: var(--shadow-paper);
+    transition: transform .2s var(--ease);
+  }
+  .cats a:hover { transform: translateY(-2px); }
+  .cats a:hover .n { text-decoration: underline; }
+  .cats :global(svg) { grid-row: span 3; color: var(--c); margin-top: .15rem; }
+  @media (prefers-color-scheme: dark) { .cats :global(svg) { color: var(--ink); } }
+  .n { font-family: var(--font-head); font-weight: 700; font-size: 1.15em; line-height: 1.25; }
+  .d { color: var(--ink-soft); font-size: .95em; line-height: 1.45; }
+  .q { font-size: .88em; font-weight: 700; color: var(--ink-soft); }
+</style>

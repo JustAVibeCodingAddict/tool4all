@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /teste-isolamento/
+Disallow: /teste-modelo/

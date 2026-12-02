@@ -1,0 +1,13 @@
+---
+// Página técnica: confere se o Cloudflare liga o isolamento (COOP/COEP via public/_headers).
+import Base from '../layouts/Base.astro';
+---
+<Base title="Teste de isolamento" description="Página técnica de teste." noindex>
+  <div class="wrap section">
+    <h1>Teste de isolamento</h1>
+    <p>Isolamento ligado: <strong id="iso">verificando…</strong></p>
+  </div>
+</Base>
+<script>
+  document.getElementById('iso')!.textContent = self.crossOriginIsolated ? 'sim' : 'não';
+</script>

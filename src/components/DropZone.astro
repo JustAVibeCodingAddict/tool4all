@@ -1,0 +1,43 @@
+---
+// Área de soltar + botão de escolher (WCAG: nunca só arrastar).
+// Dispara o evento "arquivos" (detail: File[]) no elemento [data-dropzone]. Nada é enviado.
+import Icon from './Icon.astro';
+interface Props { id: string; accept?: string; multiple?: boolean; title?: string; hint?: string }
+const { id, accept, multiple, title = 'Solte o arquivo aqui', hint } = Astro.props;
+---
+<div class="dz" data-dropzone>
+  <Icon name="Upload" size={36} />
+  <p class="t">{title}</p>
+  <p class="ou">ou</p>
+  <label class="btn" for={id}>{multiple ? 'Escolher arquivos' : 'Escolher arquivo'}</label>
+  <input class="sr-only" type="file" id={id} accept={accept || undefined} multiple={multiple} />
+  {hint && <p class="hint">{hint}</p>}
+</div>
+
+<script>
+  for (const dz of document.querySelectorAll<HTMLElement>('[data-dropzone]')) {
+    const input = dz.querySelector('input')!;
+    const emit = (files: FileList | null) => {
+      if (files?.length) dz.dispatchEvent(new CustomEvent('arquivos', { detail: [...files], bubbles: true }));
+    };
+    input.addEventListener('change', () => { emit(input.files); input.value = ''; });
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+    dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('over'); emit(e.dataTransfer?.files ?? null); });
+  }
+</script>
+
+<style>
+  .dz {
+    display: grid; justify-items: center; gap: .35rem; text-align: center;
+    padding: clamp(1.5rem, 1rem + 3vw, 2.75rem) 1rem; border: 3px dashed var(--line-strong); border-radius: var(--radius);
+    background: var(--surface); transition: background-color .2s var(--ease), border-color .2s var(--ease);
+  }
+  .dz.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+  .dz:has(input:focus-visible) .btn { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .dz p { margin: 0; }
+  .t { font-family: var(--font-head); font-weight: 700; font-size: 1.25em; }
+  .ou { color: var(--ink-soft); }
+  .hint { color: var(--ink-soft); font-size: .92em; margin-top: .5rem !important; }
+  .dz :global(svg) { color: var(--primary); }
+</style>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Privacidade: seu arquivo não sai do seu aparelho" description="Como o Arquivo Livre trata seus arquivos e dados: tudo é feito no seu aparelho, sem cadastro, sem cookies e sem coleta de dados.">
+  <article class="wrap texto">
+    <h1>Privacidade</h1>
+    <p class="lead">Resumo: <strong>seu arquivo não sai do seu aparelho.</strong> Não temos cadastro, não usamos cookies e não coletamos dados.</p>
+
+    <h2>Onde o arquivo é processado</h2>
+    <p>Todas as ferramentas funcionam dentro do navegador, no seu celular ou computador. O arquivo que você escolhe, o texto que você digita e a chave Pix que você informa <strong>não são enviados</strong> para nenhum servidor — nem para o nosso, nem para o de ninguém.</p>
+    <p>O site tem uma trava técnica para isso: o navegador só deixa a página se conectar ao próprio site (e, em algumas ferramentas, aos endereços públicos de onde os “motores” são baixados). Qualquer outro envio é bloqueado pelo próprio navegador.</p>
+
+    <h2>O que a internet é usada para fazer</h2>
+    <ul>
+      <li>Baixar as páginas do site.</li>
+      <li>Em algumas ferramentas, baixar uma vez um “motor” (o programa que faz o trabalho), de serviços públicos e gratuitos como jsDelivr e Hugging Face. O site avisa antes quando o motor é grande. Esse download não leva nada seu junto.</li>
+    </ul>
+
+    <h2>O que fica guardado no seu aparelho</h2>
+    <ul>
+      <li>Se você apertar “Letra maior”, essa preferência fica guardada <strong>só no seu navegador</strong>.</li>
+      <li>Os motores baixados ficam guardados no navegador para abrir mais rápido da próxima vez. Você pode apagar limpando os dados do site no navegador.</li>
+      <li>Ferramentas como o currículo podem guardar o que você preencheu, também só no seu aparelho.</li>
+    </ul>
+
+    <h2>O que não fazemos</h2>
+    <ul>
+      <li>Não temos cadastro nem login.</li>
+      <li>Não usamos cookies.</li>
+      <li>Não usamos ferramentas de estatística, rastreamento ou anúncios.</li>
+      <li>Não vendemos nem compartilhamos dados — não temos dados seus.</li>
+    </ul>
+
+    <h2>Hospedagem</h2>
+    <p>O site é entregue pela Cloudflare. Como qualquer site na internet, a empresa de hospedagem recebe informações técnicas da conexão (como o endereço IP) para entregar as páginas. Nós não temos acesso a esses registros e não os usamos.</p>
+
+    <h2>Código aberto</h2>
+    <p>O código do site é aberto (licença AGPL-3.0). Qualquer pessoa pode conferir que o arquivo não sai do aparelho: <a href="https://github.com/justavibecodingaddict/tool4all">github.com/justavibecodingaddict/tool4all</a>.</p>
+    <p class="soft">Esta página segue a LGPD (Lei Geral de Proteção de Dados). Última atualização: 2 de dezembro de 2026.</p>
+  </article>
+</Base>
+<style>
+  .texto { max-width: 46rem; padding-top: 2rem; }
+  .texto h2 { margin-top: 2rem; }
+  .texto li { margin-bottom: .4rem; }
+</style>

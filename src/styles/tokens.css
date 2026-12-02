@@ -1,0 +1,38 @@
+/* Tokens do Arquivo Livre — "papel e marca-texto". Contrastes conferidos (PLANO.md, Design system). */
+:root {
+  --bg: #FBF8F3;          /* papel */
+  --surface: #FFFFFF;
+  --ink: #1F2328;         /* 14,9:1 no papel */
+  --ink-soft: #4B5563;    /* 7,1:1 no papel */
+  --line: #E7E1D6;        /* só decoração */
+  --line-strong: #8A8F98; /* bordas de campos: 3,07:1 no papel (WCAG 1.4.11) */
+  --primary: #0B6E4F;     /* branco por cima = 6,3:1 */
+  --primary-hover: #095C42;
+  --on-primary: #FFFFFF;
+  --highlight: #FFD84D;   /* marca-texto, só fundo */
+  --on-highlight: #1F2328;/* 11,4:1 — fixo, não muda no escuro */
+  --danger: #B42318;
+  --success: #067647;
+  /* tipos de arquivo — sempre com rótulo escrito; branco por cima ≥ 5,1:1 */
+  --t-pdf: #C8102E; --t-word: #1D5FBF; --t-excel: #157A3C; --t-ppt: #C2410C;
+  --t-image: #7C3AED; --t-audio: #0E7490; --t-video: #BE185D;
+  --t-code: #374151; --t-doc: #92400E; --t-ai: #4338CA;
+  --font-head: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --text-base: 1.125rem;  /* 18px; A+ sobe para 21px */
+  --leading: 1.6;
+  --radius: 14px;
+  --tap: 48px;
+  --shadow-paper: 0 1px 0 #E7E1D6, 0 8px 24px -12px rgb(31 35 40 / .18);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181B; --surface: #1F2226; --ink: #F2EFE9; --ink-soft: #B8BCC4;
+    --line: #2E3238; --line-strong: #8A8F98; --primary: #3DBE8B; --primary-hover: #5FD3A3;
+    --on-primary: #0B1F17; --danger: #F97066; --success: #47CD89;
+    --shadow-paper: 0 1px 0 #2E3238, 0 8px 24px -12px rgb(0 0 0 / .5);
+  }
+}
+html.grande { --text-base: 1.3125rem; } /* 21px pelo botão A+ */

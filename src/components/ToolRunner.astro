@@ -1,0 +1,206 @@
+---
+// Página-modelo: ① entrada → ② ajuste → ③ baixar. Cuida de aviso de motor, aparelho, progresso, erro e download.
+// A lógica de cada ferramenta fica em src/tools/<id>.ts (contrato run(input, options, onProgress)).
+import type { Tool, Field } from '../data/tools';
+import DropZone from './DropZone.astro';
+import Icon from './Icon.astro';
+import Fld from './Field.astro';
+interface Props { tool: Pick<Tool, 'id' | 'input' | 'accept' | 'options' | 'engineMB' | 'weight' | 'mainThread'> }
+const { tool } = Astro.props;
+if (tool.input === 'record') throw new Error(`${tool.id}: gravadores precisam de página própria (customPage).`);
+const isForm = tool.input === 'form';
+const fields: Field[] = tool.options ?? [];
+const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, weight: tool.weight };
+---
+<div class="runner" data-runner={JSON.stringify(cfg)}>
+  <ol class="passos">
+    <li class="passo">
+      <h2><span class="num" aria-hidden="true">1</span> {isForm ? 'Preencha' : tool.input === 'files' ? 'Escolha os arquivos' : 'Escolha o arquivo'}</h2>
+      {!isForm && (
+        <>
+          <DropZone id="entrada" accept={tool.accept.join(',')} multiple={tool.input === 'files'} title={tool.input === 'files' ? 'Solte os arquivos aqui' : 'Solte o arquivo aqui'} hint="Seu arquivo fica no seu aparelho. Nada é enviado." />
+          <ul class="arquivos" aria-label="Arquivos escolhidos"></ul>
+        </>
+      )}
+      {isForm && <form class="campos" data-campos>{fields.map((f) => <Fld f={f} />)}</form>}
+    </li>
+    {!isForm && fields.length > 0 && (
+      <li class="passo">
+        <h2><span class="num" aria-hidden="true">2</span> Ajuste</h2>
+        <form class="campos" data-campos>{fields.map((f) => <Fld f={f} />)}</form>
+      </li>
+    )}
+    <li class="passo">
+      <h2><span class="num" aria-hidden="true">{!isForm && fields.length > 0 ? 3 : 2}</span> {isForm ? 'Gere e baixe' : 'Faça e baixe'}</h2>
+      {tool.engineMB && tool.engineMB > 5 && (
+        <p class="aviso"><Icon name="HardDriveDownload" size={22} /> <span>Na primeira vez, esta ferramenta baixa um “motor” de cerca de <strong>{tool.engineMB} MB</strong>. Depois ele fica guardado no aparelho. Se estiver no plano de dados do celular, prefira usar o Wi-Fi.</span></p>
+      )}
+      <p class="aviso" data-aparelho hidden><Icon name="Info" size={22} /> <span>Este aparelho tem pouca memória. A ferramenta pode ficar lenta ou não abrir; se acontecer, tente num computador.</span></p>
+      <button class="btn" type="button" data-iniciar>{isForm ? 'Gerar' : 'Começar'} <Icon name="ArrowRight" size={22} /></button>
+      <p class="erro error-msg" role="alert" data-erro></p>
+      <div class="progresso" data-progresso hidden>
+        <progress max="1" value="0"></progress>
+        <p aria-live="polite" data-rotulo>Preparando…</p>
+      </div>
+      <div class="pronto" data-pronto hidden>
+        <p class="ok" tabindex="-1" data-ok><Icon name="Check" size={24} /> Pronto! Seu arquivo está pronto para baixar.</p>
+        <ul class="saidas" data-saidas></ul>
+        <button class="btn secondary" type="button" data-denovo>Fazer outro</button>
+      </div>
+    </li>
+  </ol>
+</div>
+
+<script>
+  type Cfg = { id: string; input: 'file' | 'files' | 'form'; mainThread: boolean; weight: string };
+  type Out = { name: string; blob: Blob }[];
+  type Progress = (fraction: number, label: string) => void;
+
+  const mb = (n: number) =>
+    n < 1048576 ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('pt-BR')} KB` : `${(n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+
+  // Ferramentas que precisam da tela (Web Audio, MediaRecorder) rodam aqui; as outras no worker.
+  const mainMods = import.meta.glob('../tools/*.ts');
+  function runMain(id: string, input: unknown, options: Record<string, unknown>, onProgress: Progress): Promise<Out> {
+    const load = mainMods[`../tools/${id}.ts`];
+    if (!load) return Promise.reject(new Error(`Ferramenta "${id}" não encontrada.`));
+    return load().then((m: any) => m.run(input, options, onProgress));
+  }
+  function runWorker(id: string, input: unknown, options: Record<string, unknown>, onProgress: Progress): Promise<Out> {
+    const w = new Worker(new URL('../workers/runner.ts', import.meta.url), { type: 'module' });
+    return new Promise<Out>((resolve, reject) => {
+      w.onmessage = ({ data }) => {
+        if (data.type === 'progress') onProgress(data.fraction, data.label);
+        else { w.terminate(); data.type === 'done' ? resolve(data.out) : reject(new Error(data.message)); }
+      };
+      w.onerror = (e) => { w.terminate(); reject(new Error(e.message || 'O processamento parou.')); };
+      w.postMessage({ id, input, options });
+    });
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-runner]')) {
+    const cfg: Cfg = JSON.parse(root.dataset.runner!);
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    let files: File[] = [];
+    const list = root.querySelector<HTMLUListElement>('.arquivos');
+    const erro = $('[data-erro]');
+    const iniciar = $<HTMLButtonElement>('[data-iniciar]');
+    const prog = $('[data-progresso]');
+    const pronto = $('[data-pronto]');
+    const urls: string[] = [];
+
+    // Celular com pouca memória: avisa antes dos motores pesados.
+    const mem = (navigator as any).deviceMemory as number | undefined;
+    if (cfg.weight === 'pesado' && mem && mem < 4) $('[data-aparelho]').hidden = false;
+
+    const btn = (label: string, text: string, fn: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mini'; b.textContent = text; b.setAttribute('aria-label', label);
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const drawFiles = () => {
+      if (!list) return;
+      list.replaceChildren(...files.map((f, i) => {
+        const li = document.createElement('li');
+        const nome = document.createElement('span');
+        nome.className = 'nome'; nome.textContent = `${f.name} (${mb(f.size)})`;
+        li.append(nome);
+        if (cfg.input === 'files' && files.length > 1) {
+          if (i > 0) li.append(btn(`Subir ${f.name}`, '↑ Subir', () => { [files[i - 1], files[i]] = [files[i], files[i - 1]]; drawFiles(); }));
+          if (i < files.length - 1) li.append(btn(`Descer ${f.name}`, '↓ Descer', () => { [files[i + 1], files[i]] = [files[i], files[i + 1]]; drawFiles(); }));
+        }
+        li.append(btn(`Tirar ${f.name}`, 'Tirar', () => { files.splice(i, 1); drawFiles(); }));
+        return li;
+      }));
+    };
+    root.addEventListener('arquivos', (e) => {
+      const novos = (e as CustomEvent<File[]>).detail;
+      files = cfg.input === 'files' ? [...files, ...novos] : novos.slice(0, 1);
+      erro.textContent = '';
+      drawFiles();
+    });
+
+    // Enter num campo = apertar o botão principal (sem recarregar a página).
+    for (const f of root.querySelectorAll('form[data-campos]')) f.addEventListener('submit', (e) => { e.preventDefault(); iniciar.click(); });
+
+    const options = () => {
+      const o: Record<string, unknown> = {};
+      for (const el of root.querySelectorAll<HTMLInputElement>('[data-campos] [name]')) {
+        o[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
+      }
+      return o;
+    };
+
+    iniciar.addEventListener('click', async () => {
+      erro.textContent = '';
+      if (cfg.input !== 'form' && !files.length) { erro.textContent = 'Escolha um arquivo primeiro (passo 1).'; return; }
+      const form = root.querySelector<HTMLFormElement>('[data-campos]');
+      if (form && !form.reportValidity()) return;
+      iniciar.disabled = true; pronto.hidden = true; prog.hidden = false;
+      const bar = prog.querySelector('progress')!;
+      const rotulo = $('[data-rotulo]');
+      bar.removeAttribute('value'); rotulo.textContent = 'Preparando…';
+      const onProgress: Progress = (f, label) => { bar.value = f; rotulo.textContent = label; };
+      try {
+        const opts = options();
+        const input = cfg.input === 'form' ? opts : files;
+        const out = await (cfg.mainThread ? runMain : runWorker)(cfg.id, input, opts, onProgress);
+        urls.splice(0).forEach(URL.revokeObjectURL);
+        const antes = files.length === 1 && out.length === 1 ? files[0].size : 0;
+        $('[data-saidas]').replaceChildren(...out.map(({ name, blob }) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          const url = URL.createObjectURL(blob); urls.push(url);
+          a.href = url; a.download = name; a.className = 'btn';
+          a.textContent = `Baixar ${name} (${mb(blob.size)})`;
+          li.append(a);
+          if (antes) {
+            const p = document.createElement('p'); p.className = 'soft';
+            p.textContent = `Antes: ${mb(antes)} → depois: ${mb(blob.size)}`;
+            li.append(p);
+          }
+          return li;
+        }));
+        prog.hidden = true; pronto.hidden = false;
+        $('[data-ok]').focus();
+      } catch (e) {
+        prog.hidden = true;
+        const msg = e instanceof Error ? e.message : '';
+        erro.textContent = msg || 'Algo deu errado. Tente de novo; se continuar, tente com outro arquivo.';
+      } finally {
+        iniciar.disabled = false;
+      }
+    });
+
+    $('[data-denovo]').addEventListener('click', () => {
+      files = []; drawFiles(); pronto.hidden = true;
+      (root.querySelector<HTMLElement>('input[type=file]') ?? root.querySelector<HTMLElement>('[data-campos] [name]'))?.focus();
+    });
+  }
+</script>
+
+<style>
+  .passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+  .passo { background: var(--surface); border-radius: var(--radius); padding: clamp(1rem, .8rem + 1vw, 1.6rem); box-shadow: var(--shadow-paper); }
+  .passo h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.35em; }
+  .num { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--highlight); color: var(--on-highlight); font-size: .9em; flex: none; }
+  .arquivos { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; }
+  .arquivos :global(li) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 10px; }
+  .arquivos :global(.nome) { flex: 1 1 12rem; overflow-wrap: anywhere; }
+  .runner :global(.mini) {
+    min-height: var(--tap); min-width: var(--tap); padding: .3rem .8rem; font: inherit; font-size: .92em; font-weight: 700;
+    color: var(--primary); background: transparent; border: 2px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+  }
+  .aviso { display: flex; gap: .6rem; align-items: flex-start; padding: .75rem 1rem; border-radius: 10px; background: color-mix(in srgb, var(--highlight) 30%, var(--surface)); }
+  .aviso :global(svg) { flex: none; margin-top: .2rem; }
+  .erro:empty { display: none; }
+  .erro { margin-top: .75rem; }
+  .progresso { margin-top: 1rem; }
+  progress { width: 100%; height: 1.1rem; accent-color: var(--primary); }
+  .pronto { margin-top: 1rem; }
+  .ok { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--success); font-size: 1.1em; }
+  .saidas { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .75rem; }
+  .saidas :global(a) { overflow-wrap: anywhere; text-align: center; }
+  .saidas :global(p) { margin: .3rem 0 0; }
+</style>

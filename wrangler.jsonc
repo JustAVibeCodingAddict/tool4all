@@ -1,0 +1,10 @@
+// Cloudflare: só arquivos estáticos. NÃO adicionar "main", KV, D1, R2 nem run_worker_first (ver CLAUDE.md).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tool4all",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

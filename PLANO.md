@@ -1,6 +1,6 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
-> Status: **só planejamento**. Nada foi construído ainda.
+> Status: **Fase 0 (base) construída** — site com busca, "solte um arquivo", categorias e as 62 ferramentas marcadas "em breve". Próximo: Fase 1.
 > Versão 5 — 02/12/2026. Regras do projeto em `CLAUDE.md` e equipe de 7 agentes em `.claude/agents/` (Fable proibido). Versão 4: hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
@@ -258,18 +258,23 @@ tool4all/
 ├── src/
 │   ├── data/tools.ts         # FONTE ÚNICA: id, nome, categoria, sinônimos, tipos aceitos (MIME/extensão), peso 🟢🟡🔴, tamanho do motor, fase
 │   ├── layouts/Base.astro    # header (busca, A+), faixa "grátis de verdade", rodapé
-│   ├── components/           # DropZone, Steps, ProgressBar, FileCard, ResultCard, EngineNotice, DeviceCheck
+│   ├── layouts/Tool.astro    # moldura de toda página de ferramenta (título, selos, como usar, FAQ, relacionadas)
+│   ├── components/           # ToolRunner (página-modelo: passos, aviso de motor, aparelho, progresso, erro, download), DropZone, Field, ToolCard, Icon
+│   ├── workers/runner.ts     # roda src/tools/<id>.ts num Web Worker (import.meta.glob = cada ferramenta baixa só quando usada)
 │   ├── pages/
 │   │   ├── index.astro       # busca + "solte um arquivo" + mais usadas + categorias
 │   │   ├── categoria/[cat].astro
 │   │   ├── privacidade.astro
-│   │   └── [tool].astro      # gerada para cada item de tools.ts
+│   │   ├── [tool].astro      # gerada para cada item de tools.ts (menos customPage pronta)
+│   │   ├── teste-isolamento.astro  # técnica: confere COOP/COEP (noindex)
+│   │   └── teste-modelo.astro      # técnica: prova a página-modelo com src/tools/exemplo.ts (noindex)
 │   ├── tools/<id>.ts         # lógica de cada ferramenta (em worker)
 │   ├── lib/                  # código próprio pequeno: pix.ts, extenso.ts, search.ts (+ testes)
 │   └── styles/tokens.css
 └── tests/
     ├── fixtures/             # PDF, JPG, HEIC, OGG do WhatsApp, MP4 curto, RAR, DOCX…
-    └── tools.spec.ts
+    ├── unit/*.test.ts        # node --test (busca, Pix, extenso)
+    └── e2e/*.spec.ts         # Playwright contra `wrangler dev` (aplica public/_headers como no ar), computador + celular
 ```
 Ferramenta nova = 1 entrada em `tools.ts` + 1 arquivo em `src/tools/` + 1 teste. Ferramentas de "criar" (QR, Pix, currículo, recibo, gravadores) não recebem arquivo: `tools.ts` marca `input: 'form' | 'record'` e a página-modelo mostra formulário/gravador no passo ①.
 
@@ -283,6 +288,11 @@ export async function run(
 ): Promise<{ name: string; blob: Blob }[]>
 ```
 A página-modelo cuida de entrada, passos, aviso de motor, checagem do aparelho, progresso, erro e download.
+- Ajustes (passo ②) e formulários (ferramentas de "criar") são declarados em `tools.ts` no campo `options` (tipos: select, number, text, textarea, checkbox, color). O `run` recebe os valores em `options` (e em `input`, se `input: 'form'`).
+- Roda num Web Worker por padrão. Ferramenta que precisa da tela (Web Audio, MediaRecorder, DOM) usa `mainThread: true`.
+- Interface que não cabe no modelo (organizar páginas, cortar foto, currículo, gravadores): `customPage: true` + página própria `src/pages/<id>.astro` usando `layouts/Tool.astro` com a interface no slot.
+- Erro: lance `new Error('mensagem em português claro dizendo o que fazer')`; a página mostra a mensagem.
+- Exemplo completo: `src/tools/exemplo.ts`.
 
 ### Busca e "solte um arquivo"
 - Busca: normaliza (minúsculas, sem acento) e compara com `nome + sinônimos` de `tools.ts`. Sinônimos populares obrigatórios: "zap", "whats", "boleto", "concurso", "3x4", "gov", "karaokê", "legenda", "rar", "pix"… Sem biblioteca de busca (62 itens).
@@ -362,3 +372,11 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Mexer direto na `main` é permitido; o coordenador envia cada fase depois do build, dos testes e dos dois revisores | Autorização do dono; a `main` publica o site sozinha, então a trava são os testes e as revisões. |
 | 02/12/2026 | Proibido ligar Workers Caching e `run_worker_first` no Cloudflare | Fariam as visitas contarem na cota diária do plano grátis (documentação de preços do Workers). |
 | 02/12/2026 | Conectores do Cloudflare e do Hugging Face ligados; o do Cloudflare só é usado para conferir publicação e ler documentação | Ligar o GitHub ao Cloudflare exige autorização do dono no painel; criar KV/D1/R2 pelo conector é proibido. |
+| 02/12/2026 | Fase 0: Astro 7 estático, testes unitários com `node --test` (sem dependência) e Playwright 1.63 rodando contra `wrangler dev` | `wrangler dev` aplica o `public/_headers` igual ao Cloudflare; assim o teste confere isolamento e segurança de verdade. |
+| 02/12/2026 | CSP no `_headers` com `connect-src 'self'`; nenhum script embutido no HTML (`assetsInlineLimit: 0`, `prefs.js` externo) | Trava de privacidade feita pelo próprio navegador: a página não consegue enviar dados para outro endereço. Motores de fora entram na lista só na fase em que forem usados. |
+| 02/12/2026 | Página-modelo genérica: `run` num Web Worker via `import.meta.glob`, ajustes declarados em `tools.ts` (`options`), `mainThread` e `customPage` para os casos especiais | Construtor só escreve `src/tools/<id>.ts` e pede a entrada no `tools.ts`; não precisa mexer em componente. |
+| 02/12/2026 | Fontes pelo `@fontsource-variable` (OFL), empacotadas no próprio site | Self-hosted sem Google Fonts, só os subconjuntos usados são baixados. |
+| 02/12/2026 | `sitemap.xml` fica para quando o endereço `*.workers.dev` final existir | O sitemap exige o endereço completo do site. |
+| 02/12/2026 | Arquivo solto na tela inicial ainda não é levado para a ferramenta escolhida (a pessoa escolhe de novo) | Nenhuma ferramenta pronta na Fase 0; levar o arquivo junto (guardado só no aparelho) entra na Fase 1. |
+| 02/12/2026 | Faixa "Grátis de verdade…" no topo de toda página, sem ficar presa na tela | Presa ocuparia espaço demais no celular. |
+| 02/12/2026 | Fase 0 medida no Lighthouse (local): desempenho 99–100, acessibilidade 100, boas práticas 100, SEO 100 | Critério de pronto da Fase 0 (≥ 95). |

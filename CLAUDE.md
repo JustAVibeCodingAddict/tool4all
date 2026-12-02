@@ -39,7 +39,7 @@ Leia o `PLANO.md` antes de qualquer trabalho. Ele é a fonte da verdade: catálo
 
 Regras da equipe:
 - **Fase 0 é feita só pelo coordenador** (cria a base que todos usam). A divisão em equipe começa na Fase 1, depois que a Fase 0 estiver na `main`.
-- **Arquivos compartilhados só o coordenador edita:** `src/data/tools.ts`, `src/layouts/`, `src/components/`, `src/styles/`, `astro.config.mjs`, `wrangler.jsonc`, `public/_headers`, `package.json`. O construtor que precisar mudar algo neles descreve a mudança no relatório e o coordenador aplica.
+- **Arquivos compartilhados só o coordenador edita:** `src/data/tools.ts`, `src/layouts/`, `src/components/`, `src/styles/`, `src/workers/`, `astro.config.mjs`, `wrangler.jsonc`, `public/`, `package.json`, `playwright.config.ts`, `.github/`. O construtor que precisar mudar algo neles descreve a mudança no relatório e o coordenador aplica.
 - Construtores mexem só em `src/tools/<id>.ts`, `src/pages/` das suas ferramentas, `tests/` das suas ferramentas e `src/lib/` dos seus módulos.
 - **Quem constrói não aprova o próprio trabalho.** Uma fase só termina com "aprovado" dos dois revisores.
 - No máximo 4 construtores ao mesmo tempo (todos gastam o mesmo limite do plano do dono).

@@ -1,0 +1,29 @@
+---
+// Um campo de ajuste/formulário descrito em tools.ts. Rótulo sempre visível.
+import type { Field } from '../data/tools';
+interface Props { f: Field }
+const { f } = Astro.props;
+const id = `op-${f.id}`;
+const help = f.help ? `${id}-ajuda` : undefined;
+const common = { id, name: f.id, required: f.required, 'aria-describedby': help };
+---
+<div class="field">
+  {f.type === 'checkbox' ? (
+    <label class="check"><input type="checkbox" {...common} checked={!!f.default} /> {f.label}</label>
+  ) : (
+    <label for={id}>{f.label}</label>
+  )}
+  {f.type === 'select' && (
+    <select {...common}>{f.choices?.map((c) => <option value={c.value} selected={c.value === f.default}>{c.label}</option>)}</select>
+  )}
+  {f.type === 'textarea' && <textarea {...common}>{f.default ?? ''}</textarea>}
+  {(f.type === 'text' || f.type === 'number' || f.type === 'color') && (
+    <input type={f.type} {...common} value={f.default as string | number | undefined} min={f.min} max={f.max} step={f.step} />
+  )}
+  {help && <p class="help" id={help}>{f.help}</p>}
+</div>
+
+<style>
+  .check { display: flex; align-items: center; gap: .6rem; min-height: var(--tap); font-weight: 700; }
+  input[type='color'] { width: 6rem; height: var(--tap); padding: .2rem; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+</style>

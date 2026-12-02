@@ -1,0 +1,13 @@
+---
+// Página técnica: prova a página-modelo de ponta a ponta com a ferramenta de exemplo (src/tools/exemplo.ts).
+import Base from '../layouts/Base.astro';
+import ToolRunner from '../components/ToolRunner.astro';
+---
+<Base title="Teste da página-modelo" description="Página técnica de teste." noindex>
+  <div class="wrap section">
+    <h1>Teste da página-modelo</h1>
+    <ToolRunner tool={{ id: 'exemplo', input: 'files', accept: [], weight: 'leve', options: [
+      { id: 'caixa', label: 'Letras', type: 'select', default: 'maiusculas', choices: [{ value: 'maiusculas', label: 'MAIÚSCULAS' }, { value: 'minusculas', label: 'minúsculas' }] },
+    ] }} />
+  </div>
+</Base>
