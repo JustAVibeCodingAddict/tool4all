@@ -393,3 +393,6 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Áudio roda na tela principal (`mainThread`) por depender de Web Audio; toque sai em MP3 (M4R explicado no FAQ); gravar tela com câmera entrega a câmera em arquivo separado | Relatório do construtor de áudio. |
 | 02/12/2026 | pdf.js dentro de Worker com `workerPort` explícito; organizar, assinar e preencher PDF com página própria | Relatório do construtor de PDF. |
 | 02/12/2026 | Teste de "sem rolagem lateral e sem erro no console" passa a cobrir todas as ferramentas prontas | Pega problema de celular em qualquer ferramenta nova. |
+| 02/12/2026 | Fase 1 aprovada pelos dois revisores (2ª rodada). Correções: botão da foto em assinar-pdf, páginas próprias recebem o arquivo da inicial, arquivo esquecido apagado em página sem ferramenta de arquivo, página "Créditos e licenças" (LGPL/Apache/MPL/OFL exigem o aviso) | Reprovações da 1ª rodada. |
+| 02/12/2026 | Coordenador aumentou para 60 s o tempo de 2 testes do áudio do WhatsApp (arquivo do construtor de áudio) | Sugestão do revisor de qualidade: passavam perto de 30 s com a máquina carregada. |
+| 02/12/2026 | Cores fixas #fff/#000 no canvas de cortar/borrar foto e assinar PDF são exceção aos tokens | É o "papel" do desenho, precisa ser igual nos dois temas. |

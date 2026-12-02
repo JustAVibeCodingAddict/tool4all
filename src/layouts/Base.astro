@@ -65,7 +65,7 @@ const fullTitle = title.includes('Arquivo Livre') ? title : `${title} | Arquivo 
     </footer>
     <script>
       import { pegar } from '../lib/levar-arquivo';
-      // Página que não é de ferramenta: apaga qualquer arquivo que tenha ficado guardado vindo da página inicial.
+      // Página que não é de ferramenta com arquivo: apaga qualquer arquivo que tenha ficado guardado vindo da página inicial.
       if (!document.querySelector('[data-ferramenta]')) pegar();
       const btn = document.getElementById('aplus')!;
       const sync = () => btn.setAttribute('aria-pressed', String(document.documentElement.classList.contains('grande')));

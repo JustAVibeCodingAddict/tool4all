@@ -28,6 +28,7 @@ async function generico(page: Page, id: string, arquivos: string[]) {
 }
 
 test('áudio do WhatsApp (.opus) vira MP3 de 3 segundos', async ({ page }) => {
+  test.setTimeout(60_000); // codificar MP3 no celular emulado com a máquina carregada passa perto de 30 s
   await generico(page, 'audio-whatsapp-mp3', ['zap.opus']);
   const { nome, bytes } = await baixar(page, /Baixar audio_whatsapp\.mp3/);
   expect(nome).toBe('audio_whatsapp.mp3');
@@ -36,6 +37,7 @@ test('áudio do WhatsApp (.opus) vira MP3 de 3 segundos', async ({ page }) => {
 });
 
 test('áudio do WhatsApp: vários arquivos saem numerados', async ({ page }) => {
+  test.setTimeout(60_000);
   await generico(page, 'audio-whatsapp-mp3', ['zap.opus', 'tom2.wav']);
   await expect(page.getByRole('link', { name: /Baixar audio_whatsapp_1\.mp3/ })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('link', { name: /Baixar audio_whatsapp_2\.mp3/ })).toBeVisible();
