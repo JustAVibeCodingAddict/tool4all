@@ -15,6 +15,7 @@ import '../lib/pdf-pagina.css';
       </li>
       <li class="passo" data-passo2 hidden>
         <h2><span class="num" aria-hidden="true">2</span> Preencha os campos</h2>
+        <p class="soft">Os nomes dos campos vêm de dentro do PDF e foram escolhidos por quem criou o formulário. Preencha na ordem em que aparecem.</p>
         <form data-campos novalidate></form>
         <div class="field"><label class="check"><input type="checkbox" data-travar /> Travar os campos depois de preencher (ninguém mais consegue editar)</label></div>
       </li>
@@ -29,6 +30,7 @@ import '../lib/pdf-pagina.css';
 
 <script>
   import { prepararSaida } from '../lib/pdf-pagina';
+  import { pegar } from '../lib/levar-arquivo';
 
   const root = document.querySelector<HTMLElement>('[data-preencher]')!;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
@@ -74,6 +76,8 @@ import '../lib/pdf-pagina.css';
       $('[data-erro-abrir]').textContent = err instanceof Error ? err.message : 'Não consegui abrir este PDF.';
     }
   });
+
+  pegar().then((f) => { if (f.length) root.dispatchEvent(new CustomEvent('arquivos', { detail: f })); });
 
   $('[data-iniciar]').addEventListener('click', () => {
     if (!file) { saida.erro('Escolha um PDF primeiro (passo 1).'); return; }

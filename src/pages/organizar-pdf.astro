@@ -31,6 +31,7 @@ import '../lib/pdf-pagina.css';
 <script>
   import { prepararSaida, miniatura } from '../lib/pdf-pagina';
   import { abrirComPdfjs } from '../lib/pdf-pdfjs';
+  import { pegar } from '../lib/levar-arquivo';
 
   type Item = { i: number; giro: number; apagada: boolean; li: HTMLLIElement };
   const root = document.querySelector<HTMLElement>('[data-organizar]')!;
@@ -114,6 +115,8 @@ import '../lib/pdf-pagina.css';
       saida.erro(err instanceof Error ? err.message : 'Não consegui abrir este PDF.');
     }
   });
+
+  pegar().then((f) => { if (f.length) root.dispatchEvent(new CustomEvent('arquivos', { detail: f })); });
 
   $('[data-iniciar]').addEventListener('click', () => {
     if (!file) { saida.erro('Escolha um arquivo primeiro (passo 1).'); return; }

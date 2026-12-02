@@ -22,8 +22,8 @@ import '../lib/pdf-pagina.css';
           <div><button class="mini" type="button" data-limpar>Limpar desenho</button></div>
         </div>
         <div class="field">
-          <label for="foto">Ou escolha uma foto da assinatura</label>
-          <input id="foto" type="file" accept="image/*" />
+          <p id="foto-rotulo"><strong>Ou escolha uma foto da assinatura</strong></p>
+          <div class="foto"><label class="btn secondary" for="foto">Escolher foto</label><input class="sr-only" id="foto" type="file" accept="image/*" aria-describedby="foto-rotulo" /><span class="soft" data-foto-nome>Nenhuma foto escolhida</span></div>
           <p class="help">O fundo branco da foto vira transparente.</p>
         </div>
         <p class="erro error-msg" role="alert" data-erro-ass></p>
@@ -62,6 +62,7 @@ import '../lib/pdf-pagina.css';
 <script>
   import { prepararSaida, miniatura } from '../lib/pdf-pagina';
   import { abrirComPdfjs } from '../lib/pdf-pdfjs';
+  import { pegar } from '../lib/levar-arquivo';
 
   const root = document.querySelector<HTMLElement>('[data-assinar]')!;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
@@ -110,6 +111,7 @@ import '../lib/pdf-pagina.css';
   el<HTMLInputElement>('foto').addEventListener('change', async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
+    $('[data-foto-nome]').textContent = f.name;
     try {
       const bmp = await createImageBitmap(f);
       const k = Math.min(1, 900 / bmp.width);
@@ -154,6 +156,8 @@ import '../lib/pdf-pagina.css';
       saida.erro(err instanceof Error ? err.message : 'Não consegui abrir este PDF.');
     }
   });
+
+  pegar().then((f) => { if (f.length) root.dispatchEvent(new CustomEvent('arquivos', { detail: f })); });
 
   const num = (id: string) => Number(el<HTMLInputElement>(id).value);
   const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
@@ -204,6 +208,8 @@ import '../lib/pdf-pagina.css';
 
 <style>
   .desenho { width: 100%; max-width: 36rem; aspect-ratio: 3 / 1; background: #fff; border: 2px dashed var(--line-strong); border-radius: 10px; cursor: crosshair; }
+  .foto { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .foto:has(input:focus-visible) .btn { outline: 3px solid var(--primary); outline-offset: 3px; }
   .campos { display: grid; gap: 0 1.25rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   .previa { position: relative; display: inline-block; max-width: 100%; line-height: 0; box-shadow: var(--shadow-paper); background: #fff; }
   .previa :global(canvas) { max-width: 100%; height: auto !important; }

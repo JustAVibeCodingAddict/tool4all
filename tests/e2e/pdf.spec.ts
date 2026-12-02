@@ -233,3 +233,14 @@ test('fotos-para-pdf: foto HEIC (iPhone) vira página de PDF', async ({ page }) 
   const pdf = await PDFDocument.load(await baixar(page, /Baixar fotos\.pdf/));
   expect(pdf.getPageCount()).toBe(1);
 });
+
+for (const [id, marca] of [['organizar-pdf', 'Girar a página 1'], ['assinar-pdf', 'tres-paginas.pdf'], ['preencher-formulario-pdf', 'formulario.pdf']] as const) {
+  test(`${id}: arquivo solto na página inicial já chega carregado`, async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#solte-arquivo').setInputFiles(F + (id === 'preencher-formulario-pdf' ? 'formulario.pdf' : 'tres-paginas.pdf'));
+    await page.locator(`#solte-lista a[href="/${id}/"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/${id}/$`));
+    if (id === 'organizar-pdf') await expect(page.getByRole('button', { name: new RegExp(marca) })).toBeVisible();
+    else await expect(page.locator('.nome-arquivo')).toHaveText(marca);
+  });
+}
