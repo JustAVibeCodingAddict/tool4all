@@ -21,11 +21,13 @@ async function iniciar(onProgress: Progresso): Promise<Worker> {
   const wasmUrl = url(wasm, 'application/wasm'), dataUrl = url(data, 'application/octet-stream');
   const abrir = () => new Promise<Worker>((ok, erro) => {
     const w = new Worker(`${base}/browser.worker.global.js`);
-    w.onerror = () => erro(new Error('Não consegui iniciar o motor de Office.'));
+    // Celular fraco pode nunca terminar de abrir o motor: sem isto a tela ficaria "carregando" para sempre.
+    const limite = setTimeout(() => { w.terminate(); erro(new Error(MSG_MEMORIA)); }, 120_000);
+    w.onerror = () => { clearTimeout(limite); erro(new Error('Não consegui iniciar o motor de Office.')); };
     w.onmessage = ({ data: m }) => {
       if (m.type === 'loaded') w.postMessage({ type: 'init', id: 'init', sofficeJs: `${location.origin}${base}/soffice.js`, sofficeWasm: wasmUrl, sofficeData: dataUrl, sofficeWorkerJs: `${location.origin}${base}/soffice.worker.js` });
-      else if (m.type === 'ready') ok(w);
-      else if (m.type === 'error') erro(new Error(traduzir(m.error)));
+      else if (m.type === 'ready') { clearTimeout(limite); ok(w); }
+      else if (m.type === 'error') { clearTimeout(limite); erro(new Error(traduzir(m.error))); }
     };
   });
   // O motor às vezes trava na 1ª conversão logo depois de abrir (as threads internas não ficam prontas). Uma conversão mínima
@@ -67,5 +69,9 @@ export async function paraPdf(arquivo: File, onProgress: Progresso): Promise<Uin
   motor ??= iniciar(onProgress).catch((e) => { motor = undefined; throw e instanceof Error && e.message ? e : new Error(MSG_MEMORIA); });
   const w = await motor;
   onProgress(0.7, 'Abrindo o documento…');
-  return converter(w, bytes, ext, (p) => onProgress(0.7 + 0.28 * (p / 100), p >= 40 ? 'Gerando o PDF…' : 'Abrindo o documento…'));
+  let limite = 0;
+  const demorou = new Promise<never>((_, erro) => { limite = self.setTimeout(() => { w.terminate(); motor = undefined; erro(new Error('A conversão demorou demais e foi parada. Tente de novo; se continuar, tente num computador.')); }, 300_000); });
+  try {
+    return await Promise.race([converter(w, bytes, ext, (p) => onProgress(0.7 + 0.28 * (p / 100), p >= 40 ? 'Gerando o PDF…' : 'Abrindo o documento…')), demorou]);
+  } finally { clearTimeout(limite); }
 }
