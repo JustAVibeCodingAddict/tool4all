@@ -1,7 +1,7 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
 > Status: **só planejamento**. Nada foi construído ainda.
-> Versão 2 — 02/12/2026. Mudança: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
+> Versão 3 — 02/12/2026. Regra nova: **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
 
@@ -32,6 +32,25 @@ Tudo é feito **no próprio celular ou computador da pessoa**, dentro do navegad
 Hoje o navegador já consegue até rodar "inteligência artificial" no aparelho (transcrever áudio, tirar fundo de foto, gerar voz). Outros projetos abertos já fazem isso de graça para centenas de milhares de pessoas, sem servidor.
 
 O único "custo" é para a pessoa: ferramentas pesadas baixam um "motor" na primeira vez (de 5 MB a ~170 MB). O site **avisa antes** quanto vai baixar e guarda para as próximas vezes.
+
+### Quanto custa para você: R$ 0 (regra do projeto)
+**Regra dura:** nenhuma peça do projeto pode ter custo. Nada de servidor, nada de serviço pago, nada de inteligência artificial "por assinatura". Se um dia alguma ideia exigir pagar algo, eu aviso antes — e a resposta padrão é **não fazer**.
+
+| O que o site precisa | Onde fica | Custo |
+|---|---|---|
+| Hospedar o site | GitHub Pages (repositório público) | R$ 0 |
+| Publicar automaticamente a cada mudança | GitHub Actions — grátis e sem limite em repositório público | R$ 0 |
+| Processar os arquivos | No aparelho de quem usa | R$ 0 |
+| "Motores" grandes (Word→PDF, IA) | Servidores públicos gratuitos de arquivos: jsDelivr e Hugging Face. Quem baixa é o visitante, uma vez só | R$ 0 |
+| Inteligência artificial | Roda no aparelho de quem usa. **Nenhuma API paga** (nada de ChatGPT/Gemini cobrando por uso) | R$ 0 |
+| Endereço do site | `justavibecodingaddict.github.io/tool4all` | R$ 0 (um `.com.br` custaria ~R$ 40/ano — fica de fora) |
+| Banco de dados, login, e-mail | Não existem | R$ 0 |
+
+**Trava de segurança (2 minutos, uma vez só):** no GitHub, em *Settings → Billing and licensing*, confira que **não há cartão cadastrado** e que o limite de gastos está em **US$ 0**. Assim, mesmo que algo dê errado, o GitHub não tem como cobrar nada.
+
+**E se o site ficar muito famoso?** O GitHub Pages tem um limite "suave" de 100 GB de tráfego por mês. Ele não cobra se passar — no máximo manda um aviso. Como os motores pesados não ficam no nosso site, isso dá para muitas dezenas de milhares de visitas por mês. Se um dia chegar perto, o plano B é mudar a hospedagem para o **Cloudflare Pages**, que também é grátis e não tem limite de tráfego. A mudança leva cerca de meia hora e continua custando R$ 0.
+
+**Única coisa extra que talvez você precise criar (só lá na Fase 3 ou 4):** uma conta gratuita no Hugging Face, para guardar uma cópia nossa dos motores de IA e não depender de que outra pessoa mantenha o arquivo no ar. Eu aviso quando chegar a hora.
 
 ### Decisões que eu tomei (você pode vetar qualquer uma)
 | Assunto | Decisão | Por quê |
@@ -147,7 +166,7 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 2. **Ferramentas de IA (🔴) dependem do aparelho.** Em computador bom e celular recente funcionam bem; em celular antigo podem ficar lentas ou não abrir. O site vai testar o aparelho e avisar **antes** de baixar, em vez de travar no meio.
 3. **Gravar a tela só funciona no computador.** Celulares não deixam sites gravarem a tela (o site avisa e ensina o gravador do próprio celular).
 4. **PDF para Word nunca fica perfeito** em nenhum site, nem nos pagos. A página vai deixar isso claro.
-5. **Limite de banda do GitHub Pages** (100 GB/mês). Por isso os motores pesados ficam em servidores públicos gratuitos de arquivos (jsDelivr, Hugging Face), não no nosso site. Nenhum dado da pessoa vai junto — só o download do motor.
+5. **Dependemos da boa vontade de serviços gratuitos** (GitHub, jsDelivr, Hugging Face). Hoje todos são grátis para projetos públicos, mas as regras podem mudar. Por isso o plano já tem saída: trocar de hospedagem (Cloudflare Pages) e guardar cópia própria dos motores — sempre sem custo. Nenhum dado da pessoa vai para esses serviços, só o download do motor.
 6. **QR do Pix:** o site só gera o código; ele não confirma pagamento e recibo não é nota fiscal. A página diz isso.
 
 ---
@@ -155,12 +174,23 @@ Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5�
 ## PARTE 2 — Técnico (para quem for construir)
 
 ### Princípios
+- **Custo zero para o dono (regra dura, acima de qualquer outra decisão técnica):**
+  - Sem backend, sem serverless functions, sem banco, sem API paga (nada de OpenAI/Gemini/remove.bg etc.).
+  - GitHub Actions só com runner padrão `ubuntu-latest` (grátis e ilimitado em repo público). **Nunca** "larger runners" (cobram até em repo público).
+  - Repo **público** obrigatório (Pages grátis + Actions grátis).
+  - Nada de domínio pago; usar `github.io`.
+  - Dependência nova só se for open source e gratuita para uso não comercial e comercial.
+  - Qualquer coisa que gere cobrança potencial → parar e perguntar ao dono antes.
 - **100% client-side.** Nenhum arquivo, texto ou chave Pix do usuário sai do navegador. Nenhum `fetch` com dado do usuário. Sem analytics com cookies.
 - **Motor só carrega quando a ferramenta abre** (import dinâmico). Home < 150 KB de JS.
 - **Aviso antes de baixar motor > 5 MB** com tamanho real, e cache (Cache API).
 - **Checagem de capacidade antes do motor 🔴**: WebGPU? memória (`navigator.deviceMemory`)? Se não der, explica e oferece alternativa (modelo menor).
 - **Processamento em Web Worker** para não travar a tela.
-- **Motores grandes vêm de jsDelivr / Hugging Face**, não do Pages (limite 100 GB/mês de banda e 100 MB por arquivo no git).
+- **Onde fica cada coisa (para não estourar limites gratuitos):**
+  - Site (HTML/CSS/JS/fontes, motores < 5 MB) → GitHub Pages. Meta: visita típica < 1 MB de download do Pages.
+  - Bibliotecas e WASM médios publicados no npm → **jsDelivr** (pacotes npm até 150 MB).
+  - Arquivos grandes (LibreOffice WASM, Whisper, Demucs, Real-ESRGAN, vozes Piper) → **Hugging Face** (repositórios públicos grátis, arquivos grandes, CORS liberado). Começar apontando para os repositórios originais; na Fase 3/4 espelhar os usados numa conta HF gratuita do dono, fixando a versão (commit hash) na URL.
+  - Pages tem limite suave de 100 GB/mês, sem cobrança. Plano B documentado: **Cloudflare Pages** (grátis, banda ilimitada para arquivos estáticos; não usar Pages Functions, que têm cota). O build do Astro é o mesmo; só muda o destino do deploy.
 - **Sem dependência para poucas linhas** (ex.: BR Code do Pix ~40 linhas, escrito por nós com teste).
 
 ### Stack
