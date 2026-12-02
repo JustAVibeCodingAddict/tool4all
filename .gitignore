@@ -8,3 +8,4 @@ playwright-report/
 .env
 .claude/worktrees/
 public/motores/
+*.tmp.ts
