@@ -1,6 +1,6 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
-> Status: **Fase 0 no ar** em https://tool4all.pedrolguedes16.workers.dev/ — site com busca, "solte um arquivo", categorias e as 62 ferramentas marcadas "em breve". Próximo: Fase 1.
+> Status: **Fase 1 no ar** (38 ferramentas) em https://tool4all.pedrolguedes16.workers.dev/ — falta o teste do dono no celular e o Pix lido por app de banco. — site com busca, "solte um arquivo", categorias e as 62 ferramentas marcadas "em breve". Próximo: Fase 1.
 > Versão 5 — 02/12/2026. Regras do projeto em `CLAUDE.md` e equipe de 7 agentes em `.claude/agents/` (Fable proibido). Versão 4: hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
@@ -396,3 +396,4 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Fase 1 aprovada pelos dois revisores (2ª rodada). Correções: botão da foto em assinar-pdf, páginas próprias recebem o arquivo da inicial, arquivo esquecido apagado em página sem ferramenta de arquivo, página "Créditos e licenças" (LGPL/Apache/MPL/OFL exigem o aviso) | Reprovações da 1ª rodada. |
 | 02/12/2026 | Coordenador aumentou para 60 s o tempo de 2 testes do áudio do WhatsApp (arquivo do construtor de áudio) | Sugestão do revisor de qualidade: passavam perto de 30 s com a máquina carregada. |
 | 02/12/2026 | Cores fixas #fff/#000 no canvas de cortar/borrar foto e assinar PDF são exceção aos tokens | É o "papel" do desenho, precisa ser igual nos dois temas. |
+| 02/12/2026 | Fase 1 publicada e conferida no ar: Workers Builds e CI verdes; 161 testes contra o site publicado (2 que estouraram tempo com 4 processos em paralelo passaram 6 de 6 ao repetir) | Critério de pronto; pendente o teste manual em Android/iPhone e o Pix num app de banco. |
