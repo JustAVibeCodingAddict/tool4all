@@ -31,8 +31,8 @@ test('início: as 11 categorias e as mais usadas', async ({ page }) => {
 });
 
 test('ferramenta ainda não pronta mostra "em breve"', async ({ page }) => {
-  await page.goto('/juntar-pdf/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Juntar PDF grátis e sem limite');
+  await page.goto('/diminuir-pdf/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Diminuir PDF');
   await expect(page.getByRole('heading', { name: 'Em breve' })).toBeVisible();
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
 });
@@ -83,7 +83,7 @@ test('sem rolagem para o lado e sem erro no console', async ({ page }) => {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   const prontas = tools.filter((t) => t.ready).map((t) => `/${t.id}/`);
-  for (const url of ['/', '/juntar-pdf/', '/categoria/fotos/', '/privacidade/', '/teste-modelo/', ...prontas]) {
+  for (const url of ['/', '/diminuir-pdf/', '/categoria/fotos/', '/privacidade/', '/teste-modelo/', ...prontas]) {
     await page.goto(url);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, url).toBeLessThanOrEqual(0);
@@ -129,4 +129,15 @@ test('página-modelo: campo condicional só aparece (e só é exigido) na escolh
   await expect(page.getByText('Pronto! Seu arquivo está pronto para baixar.')).toBeVisible();
   await page.getByLabel('Modo').selectOption('avancado');
   await expect(page.getByLabel('Texto extra')).toBeVisible();
+});
+
+test('arquivo solto na página inicial chega na ferramenta escolhida', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solte-arquivo').setInputFiles('tests/fixtures/exemplo.txt');
+  await page.locator('#solte-lista a[href="/criar-zip/"]').click();
+  await expect(page).toHaveURL(/\/criar-zip\/$/);
+  await expect(page.locator('.arquivos')).toContainText('exemplo.txt');
+  // e é apagado depois de usado: abrir de novo vem vazio
+  await page.reload();
+  await expect(page.locator('.arquivos li')).toHaveCount(0);
 });
