@@ -1,0 +1,92 @@
+---
+import ToolLayout from '../layouts/Tool.astro';
+import DropZone from '../components/DropZone.astro';
+import { toolById } from '../data/tools';
+import '../lib/pdf-pagina.css';
+---
+<ToolLayout tool={toolById('preencher-formulario-pdf')!}>
+  <div class="pp" data-preencher>
+    <ol class="passos">
+      <li class="passo">
+        <h2><span class="num" aria-hidden="true">1</span> Escolha o formulário</h2>
+        <DropZone id="entrada" accept=".pdf,application/pdf" title="Solte o PDF aqui" hint="Seu arquivo fica no seu aparelho. Nada é enviado." />
+        <p class="nome-arquivo" data-nome></p>
+        <p class="erro error-msg" role="alert" data-erro-abrir></p>
+      </li>
+      <li class="passo" data-passo2 hidden>
+        <h2><span class="num" aria-hidden="true">2</span> Preencha os campos</h2>
+        <form data-campos novalidate></form>
+        <div class="field"><label class="check"><input type="checkbox" data-travar /> Travar os campos depois de preencher (ninguém mais consegue editar)</label></div>
+      </li>
+      <li class="passo" data-passo3 hidden>
+        <h2><span class="num" aria-hidden="true">3</span> Salve e baixe</h2>
+        <button class="btn" type="button" data-iniciar>Salvar PDF preenchido</button>
+        <div data-saida></div>
+      </li>
+    </ol>
+  </div>
+</ToolLayout>
+
+<script>
+  import { prepararSaida } from '../lib/pdf-pagina';
+
+  const root = document.querySelector<HTMLElement>('[data-preencher]')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const saida = prepararSaida($('[data-saida]'), $<HTMLButtonElement>('[data-iniciar]'));
+  const form = $<HTMLFormElement>('[data-campos]');
+  let file: File | null = null;
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+
+  root.addEventListener('arquivos', async (e) => {
+    file = (e as CustomEvent<File[]>).detail[0];
+    saida.limpar();
+    $('[data-nome]').textContent = file.name;
+    $('[data-erro-abrir]').textContent = '';
+    $('[data-passo2]').hidden = $('[data-passo3]').hidden = true;
+    try {
+      const { listarCampos } = await import('../tools/preencher-formulario-pdf');
+      const campos = await listarCampos(file);
+      if (!campos.length) throw new Error('Este PDF não tem campos de formulário para preencher. Se for um PDF comum (um documento escaneado, por exemplo), ainda não dá para escrever por cima dele aqui.');
+      form.replaceChildren(...campos.map((c, i) => {
+        const div = document.createElement('div');
+        div.className = 'field';
+        const id = `campo-${i}`;
+        const rot = document.createElement('label');
+        rot.htmlFor = id; rot.textContent = c.nome;
+        let ctl: HTMLInputElement | HTMLSelectElement;
+        if (c.tipo === 'escolha') {
+          ctl = document.createElement('select');
+          for (const o of ['', ...(c.opcoes ?? [])]) ctl.append(new Option(o || '(nenhum)', o, false, o === c.valor));
+        } else {
+          ctl = document.createElement('input');
+          ctl.type = c.tipo === 'caixa' ? 'checkbox' : 'text';
+          if (c.tipo === 'caixa') ctl.checked = c.valor === true; else ctl.value = String(c.valor);
+        }
+        ctl.id = id; ctl.name = c.nome;
+        if (c.tipo === 'caixa') { div.className = 'field'; const l = document.createElement('label'); l.className = 'check'; l.append(ctl, ` ${c.nome}`); div.append(l); }
+        else div.append(rot, ctl);
+        return div;
+      }));
+      $('[data-passo2]').hidden = $('[data-passo3]').hidden = false;
+    } catch (err) {
+      file = null;
+      $('[data-erro-abrir]').textContent = err instanceof Error ? err.message : 'Não consegui abrir este PDF.';
+    }
+  });
+
+  $('[data-iniciar]').addEventListener('click', () => {
+    if (!file) { saida.erro('Escolha um PDF primeiro (passo 1).'); return; }
+    const f = file;
+    const valores: Record<string, string | boolean> = {};
+    for (const el of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]'))
+      valores[el.name] = el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : el.value;
+    const travar = $<HTMLInputElement>('[data-travar]').checked;
+    saida.rodar(async (p) => (await import('../tools/preencher-formulario-pdf')).run({ file: f, valores, travar }, {}, p));
+  });
+</script>
+
+<style>
+  .check { display: flex; align-items: center; gap: .6rem; min-height: var(--tap); font-weight: 700; }
+  form :global(.check) { display: flex; align-items: center; gap: .6rem; min-height: var(--tap); font-weight: 700; }
+</style>
