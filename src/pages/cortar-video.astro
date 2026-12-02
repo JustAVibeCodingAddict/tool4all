@@ -1,0 +1,14 @@
+---
+import ToolLayout from '../layouts/Tool.astro';
+import DropZone from '../components/DropZone.astro';
+import { toolById } from '../data/tools';
+---
+<ToolLayout tool={toolById('cortar-video')!}>
+  <h2>1. Escolha o vídeo</h2>
+  <DropZone id="entrada" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.3gp,.m4v" title="Solte o vídeo aqui" hint="Seu arquivo fica no seu aparelho. Nada é enviado." />
+  <div id="cortar-raiz"></div>
+</ToolLayout>
+<script>
+  import { montar } from '../lib/audio-cortar-page';
+  montar(document.getElementById('cortar-raiz')!, 'cortar-video', undefined, 'video');
+</script>
