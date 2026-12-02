@@ -156,11 +156,15 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
           const li = document.createElement('li');
           const a = document.createElement('a');
           const url = URL.createObjectURL(blob); urls.push(url);
-          // Prévia: imagem aparece; texto curto (Pix copia e cola, QR lido, texto do PDF) aparece com "Copiar".
+          // Prévia: imagem aparece; áudio/vídeo ganham player; texto curto (Pix copia e cola, QR lido, texto do PDF) aparece com "Copiar".
           if (blob.type.startsWith('image/')) {
             const img = document.createElement('img');
             img.src = url; img.alt = `Prévia de ${name}`; img.className = 'previa';
             li.append(img);
+          } else if (blob.type.startsWith('audio/') || blob.type.startsWith('video/')) {
+            const m = document.createElement(blob.type.startsWith('audio/') ? 'audio' : 'video');
+            m.src = url; m.controls = true; m.className = 'previa'; m.setAttribute('aria-label', `Ouvir ${name}`);
+            li.append(m);
           } else if (blob.type.startsWith('text/plain') && blob.size < 200_000) {
             const id = `saida-${urls.length}`;
             const label = document.createElement('label');
@@ -232,5 +236,6 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
   .saidas :global(li) { display: grid; gap: .5rem; justify-items: start; }
   .saidas :global(label) { font-weight: 700; }
   .saidas :global(textarea) { min-height: 6em; }
+  .saidas :global(audio.previa) { width: min(100%, 28rem); }
   .saidas :global(.previa) { max-width: min(100%, 22rem); max-height: 22rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 </style>
