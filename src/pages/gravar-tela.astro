@@ -1,0 +1,67 @@
+---
+import ToolLayout from '../layouts/Tool.astro';
+import { toolById } from '../data/tools';
+---
+<ToolLayout tool={toolById('gravar-tela')!}>
+  <section class="gt" data-gt>
+    <div data-celular hidden>
+      <h2>No celular, use o gravador que já vem nele</h2>
+      <p>O navegador do celular não deixa gravar a tela. Mas o seu celular já tem um gravador de tela, grátis e sem marca d’água:</p>
+      <ul>
+        <li><strong>iPhone:</strong> abra a Central de Controle (deslize do canto de cima para baixo) e toque no botão de gravar tela (um círculo dentro de outro círculo). Se não aparecer, ative em Ajustes → Central de Controle.</li>
+        <li><strong>Android:</strong> deslize a tela de cima para baixo duas vezes e toque em “Gravar tela” (em alguns aparelhos aparece como “Gravador de tela”).</li>
+      </ul>
+      <p>Para gravar a tela do computador, abra esta página no computador.</p>
+    </div>
+    <div data-pc>
+      <h2>Gravar a tela do computador</h2>
+      <p>Ao clicar em <strong>Começar</strong>, o navegador vai mostrar uma janela para você escolher o que gravar (a tela toda, uma janela ou uma aba). Se marcar microfone ou câmera, ele também vai pedir permissão. Nada é enviado: o vídeo fica só no seu aparelho.</p>
+      <div class="field"><label class="check"><input type="checkbox" data-mic> Gravar também a minha voz (microfone)</label></div>
+      <div class="field"><label class="check"><input type="checkbox" data-cam> Gravar também a câmera (vem como um segundo vídeo)</label></div>
+      <p><button class="btn" type="button" data-comecar>Começar</button> <button class="btn secondary" type="button" data-parar hidden>Parar de gravar</button></p>
+      <p class="error-msg" role="alert" data-erro></p>
+      <p aria-live="polite" data-estado></p>
+      <div data-pronto hidden>
+        <p><strong>Pronto!</strong> Baixe seus vídeos:</p>
+        <ul data-saidas></ul>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-gt]')!;
+  const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  if (!navigator.mediaDevices?.getDisplayMedia) { q('[data-pc]').hidden = true; q('[data-celular]').hidden = false; }
+  const comecar = q<HTMLButtonElement>('[data-comecar]'), parar = q<HTMLButtonElement>('[data-parar]');
+  const erro = q('[data-erro]'), estado = q('[data-estado]'), pronto = q('[data-pronto]');
+  let urls: string[] = [];
+  let ctrl: AbortController;
+  const mods = import.meta.glob('../tools/gravar-tela.ts');
+
+  comecar.addEventListener('click', async () => {
+    erro.textContent = ''; pronto.hidden = true; ctrl = new AbortController();
+    comecar.hidden = true; parar.hidden = false; estado.textContent = 'Escolha o que gravar na janela do navegador…';
+    try {
+      const { run } = (await mods['../tools/gravar-tela.ts']()) as { run: Function };
+      parar.focus();
+      const saidas: { name: string; blob: Blob }[] = await run(
+        { parar: ctrl.signal }, { microfone: q<HTMLInputElement>('[data-mic]').checked, camera: q<HTMLInputElement>('[data-cam]').checked },
+        (_f: number, l: string) => { estado.textContent = l; });
+      urls.forEach(URL.revokeObjectURL);
+      urls = saidas.map((s) => URL.createObjectURL(s.blob));
+      q('[data-saidas]').replaceChildren(...saidas.map((s, i) => {
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.href = urls[i]; a.download = s.name; a.className = 'btn'; a.textContent = `Baixar ${s.name}`;
+        li.append(a); return li;
+      }));
+      pronto.hidden = false; estado.textContent = 'Gravação terminada.';
+    } catch (e) {
+      estado.textContent = ''; erro.textContent = e instanceof Error ? e.message : 'Não consegui gravar. Tente de novo.';
+    } finally { comecar.hidden = false; parar.hidden = true; }
+  });
+  parar.addEventListener('click', () => ctrl.abort());
+</script>
+<style>
+  [data-saidas] { list-style: none; padding: 0; display: grid; gap: .75rem; }
+  .check { display: flex; align-items: center; gap: .6rem; min-height: var(--tap); font-weight: 700; }
+</style>

@@ -1,0 +1,47 @@
+---
+import ToolLayout from '../layouts/Tool.astro';
+import { toolById } from '../data/tools';
+---
+<ToolLayout tool={toolById('gravador-voz')!}>
+  <section class="gv" data-gv>
+    <h2>Gravar sua voz</h2>
+    <p>Ao clicar em <strong>Começar a gravar</strong>, o navegador vai perguntar se este site pode usar o microfone. Escolha <strong>Permitir</strong>. A gravação fica só no seu aparelho: nada é enviado.</p>
+    <p><button class="btn" type="button" data-comecar>Começar a gravar</button> <button class="btn secondary" type="button" data-parar hidden>Parar</button></p>
+    <p class="error-msg" role="alert" data-erro></p>
+    <p aria-live="polite" data-estado></p>
+    <div data-pronto hidden>
+      <p><strong>Pronto!</strong> Ouça e baixe:</p>
+      <audio controls data-ouvir></audio>
+      <p><a class="btn" data-baixar></a></p>
+      <p><button class="btn secondary" type="button" data-de-novo>Gravar de novo</button></p>
+    </div>
+  </section>
+</ToolLayout>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-gv]')!;
+  const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const comecar = q<HTMLButtonElement>('[data-comecar]'), parar = q<HTMLButtonElement>('[data-parar]');
+  const erro = q('[data-erro]'), estado = q('[data-estado]'), pronto = q('[data-pronto]');
+  let url = '';
+  let ctrl: AbortController;
+  const mods = import.meta.glob('../tools/gravador-voz.ts');
+
+  comecar.addEventListener('click', async () => {
+    erro.textContent = ''; pronto.hidden = true; ctrl = new AbortController();
+    comecar.hidden = true; parar.hidden = false; estado.textContent = 'Pedindo o microfone…';
+    try {
+      const { run } = (await mods['../tools/gravador-voz.ts']()) as { run: Function };
+      parar.focus();
+      const [saida] = await run({ parar: ctrl.signal }, {}, (_f: number, l: string) => { estado.textContent = l; });
+      URL.revokeObjectURL(url); url = URL.createObjectURL(saida.blob);
+      q<HTMLAudioElement>('[data-ouvir]').src = url;
+      const a = q<HTMLAnchorElement>('[data-baixar]');
+      a.href = url; a.download = saida.name; a.textContent = `Baixar ${saida.name}`;
+      pronto.hidden = false; estado.textContent = 'Gravação terminada.';
+    } catch (e) {
+      estado.textContent = ''; erro.textContent = e instanceof Error ? e.message : 'Não consegui gravar. Tente de novo.';
+    } finally { comecar.hidden = false; parar.hidden = true; }
+  });
+  parar.addEventListener('click', () => ctrl.abort());
+  q('[data-de-novo]').addEventListener('click', () => { pronto.hidden = true; estado.textContent = ''; comecar.focus(); });
+</script>

@@ -1,0 +1,14 @@
+---
+import ToolLayout from '../layouts/Tool.astro';
+import DropZone from '../components/DropZone.astro';
+import { toolById } from '../data/tools';
+---
+<ToolLayout tool={toolById('cortar-audio')!}>
+  <h2>1. Escolha o áudio</h2>
+  <DropZone id="entrada" accept="audio/*,.mp3,.ogg,.opus,.oga,.m4a,.wav,.aac,.flac,.amr,.weba" title="Solte o áudio aqui" hint="Seu arquivo fica no seu aparelho. Nada é enviado." />
+  <div id="cortar-raiz"></div>
+</ToolLayout>
+<script>
+  import { montar } from '../lib/audio-cortar-page';
+  montar(document.getElementById('cortar-raiz')!, 'cortar-audio');
+</script>
