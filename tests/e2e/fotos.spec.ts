@@ -235,3 +235,14 @@ test('páginas de foto: botão com 48 px e sem rolagem lateral no celular', asyn
     expect(box!.height).toBeGreaterThanOrEqual(47);
   }
 });
+
+test('foto solta na tela inicial chega em cortar-foto e borrar-foto', async ({ page }) => {
+  for (const id of ['cortar-foto', 'borrar-foto']) {
+    await page.goto('/');
+    await page.locator('#solte-arquivo').setInputFiles(F('foto.webp'));
+    await page.locator(`#solte-lista a[href="/${id}/"]`).click();
+    await expect(page.locator('[data-editor]')).toBeVisible();
+    await expect(page.locator('[data-nome]')).toHaveText('foto.webp');
+    await expect(page.locator('[data-medidas]')).toHaveText('400×300');
+  }
+});
