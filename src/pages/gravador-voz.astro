@@ -37,7 +37,7 @@ import { toolById } from '../data/tools';
       q<HTMLAudioElement>('[data-ouvir]').src = url;
       const a = q<HTMLAnchorElement>('[data-baixar]');
       a.href = url; a.download = saida.name; a.textContent = `Baixar ${saida.name}`;
-      pronto.hidden = false; estado.textContent = 'Gravação terminada.';
+      pronto.hidden = false; estado.textContent = 'Gravação terminada.'; q('[data-baixar]').focus();
     } catch (e) {
       estado.textContent = ''; erro.textContent = e instanceof Error ? e.message : 'Não consegui gravar. Tente de novo.';
     } finally { comecar.hidden = false; parar.hidden = true; }
