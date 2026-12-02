@@ -37,14 +37,34 @@ test('qr-code: link vira QR que o leitor lê de volta; PNG e SVG', async ({ page
 test('qr-code: Wi-Fi com escape e WhatsApp', async ({ page }) => {
   await page.goto('/qr-code/');
   await page.getByLabel('O que o QR code vai abrir?').selectOption('wifi');
-  await page.getByLabel('Wi-Fi: nome da rede').fill('Casa;do:Zé');
-  await page.getByLabel('Wi-Fi: senha').fill('abc,123');
+  await page.getByLabel('Nome da rede Wi-Fi').fill('Casa;do:Zé');
+  await page.getByLabel('Senha do Wi-Fi').fill('abc,123');
   await gerar(page);
   expect(await lerQr(await baixar(page, link(page, 'qrcode.png')))).toBe('WIFI:T:WPA;S:Casa\\;do\\:Zé;P:abc\\,123;;');
   await page.getByLabel('O que o QR code vai abrir?').selectOption('whatsapp');
   await page.getByLabel('Link, número do WhatsApp ou texto').fill('(11) 91234-5678');
   await gerar(page);
   expect(await lerQr(await baixar(page, link(page, 'qrcode.png')))).toBe('https://wa.me/5511912345678');
+});
+
+test('qr-code: só aparecem os campos do tipo escolhido; com logo no centro ainda é lido', async ({ page }) => {
+  await page.goto('/qr-code/');
+  await expect(page.getByLabel('Nome da rede Wi-Fi')).toBeHidden();
+  await page.getByLabel('O que o QR code vai abrir?').selectOption('wifi');
+  await expect(page.getByLabel('Nome da rede Wi-Fi')).toBeVisible();
+  await expect(page.getByLabel('Link, número do WhatsApp ou texto')).toBeHidden();
+  await page.getByLabel('O que o QR code vai abrir?').selectOption('link');
+  await page.getByLabel('Link, número do WhatsApp ou texto').fill('https://exemplo.com.br/com-logo');
+  const logo = new PNG({ width: 64, height: 48 });
+  for (let i = 0; i < logo.data.length; i += 4) logo.data.set([220, 30, 30, 255], i);
+  await page.getByLabel('Logo no centro (opcional)').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG.sync.write(logo) });
+  await gerar(page);
+  const png = await baixar(page, link(page, 'qrcode.png'));
+  expect(await lerQr(png)).toBe('https://exemplo.com.br/com-logo');
+  const img = PNG.sync.read(png);
+  const c = (img.height / 2 | 0) * img.width + (img.width / 2 | 0);
+  expect([img.data[c * 4], img.data[c * 4 + 1]]).toEqual([220, 30]); // logo no centro
+  expect((await baixar(page, link(page, 'qrcode.svg'))).toString()).toContain('<image');
 });
 
 test('qr-code: erro em português quando falta o texto', async ({ page }) => {
@@ -186,7 +206,7 @@ test('curriculo: preenche, gera PDF, guarda rascunho só no aparelho e apaga', a
   await page.goto('/curriculo/');
   await page.getByLabel('Nome completo').fill('Maria José da Silva');
   await page.getByLabel('Modelo').selectOption('moderno');
-  await page.getByRole('button', { name: '+ Adicionar experiência' }).click();
+  await page.getByRole('button', { name: 'Adicionar experiência' }).click();
   await page.getByLabel('Empresa').first().fill('Padaria Pão Quente');
   await page.getByLabel('Empresa').nth(1).fill('Loja do Bairro');
   await page.getByRole('button', { name: 'Subir Experiência 2' }).click();

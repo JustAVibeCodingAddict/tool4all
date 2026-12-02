@@ -9,6 +9,7 @@ export async function run(
   onProgress: (fraction: number, label: string) => void,
 ): Promise<{ name: string; blob: Blob }[]> {
   const o = input as Record<string, string>;
+  const logo = (input as Record<string, unknown>).logo as File | undefined;
   const texto = (o.texto ?? '').trim();
   let conteudo: string;
   switch (o.tipo) {
@@ -41,7 +42,7 @@ export async function run(
       conteudo = texto;
   }
   onProgress(0.5, 'Desenhando o QR code…');
-  const saida = await qrArquivos(conteudo, 'qrcode', o.cor || '#000000', 'M');
+  const saida = await qrArquivos(conteudo, 'qrcode', o.cor || '#000000', 'M', logo);
   onProgress(1, 'Pronto!');
   return saida;
 }
