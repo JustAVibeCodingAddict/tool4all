@@ -1,4 +1,4 @@
-import { abrirPdf, pdfBlob, semExt, textoSeguro, type Progresso, type Saida } from '../lib/pdf-util';
+import { abrirPdf, pdfBlob, semExt, telaParaPdf, textoSeguro, type Progresso, type Saida } from '../lib/pdf-util';
 
 export async function run(input: unknown, o: Record<string, unknown>, onProgress: Progresso): Promise<Saida> {
   const [file] = input as File[];
@@ -14,18 +14,19 @@ export async function run(input: unknown, o: Record<string, unknown>, onProgress
   const pages = doc.getPages();
   for (const [i, page] of pages.entries()) {
     if (i % 20 === 0) onProgress(i / pages.length, `Marcando página ${i + 1} de ${pages.length}…`);
-    const { width, height } = page.getSize();
+    const { width: W, height: H } = page.getSize();
+    const rot = page.getRotation().angle;
+    const [width, height] = rot % 180 ? [H, W] : [W, H]; // tamanho como se vê na tela
     const ang = diag ? Math.atan2(height, width) : 0;
     // o texto ocupa ~70% do comprimento disponível (diagonal ou largura)
     const disp = (diag ? Math.hypot(width, height) : width) * 0.7;
     const size = Math.min(disp / font.widthOfTextAtSize(texto, 1), 160);
     const w = font.widthOfTextAtSize(texto, size);
     // o texto gira em volta do ponto de partida: recua metade do comprimento e desce meia altura para ficar no centro
-    page.drawText(texto, {
-      x: width / 2 - (w / 2) * Math.cos(ang) + size * 0.35 * Math.sin(ang),
-      y: height / 2 - (w / 2) * Math.sin(ang) - size * 0.35 * Math.cos(ang),
-      size, font, color: rgb(r, g, b), opacity, rotate: degrees((ang * 180) / Math.PI),
-    });
+    const u = width / 2 - (w / 2) * Math.cos(ang) + size * 0.35 * Math.sin(ang);
+    const v = height - (height / 2 - (w / 2) * Math.sin(ang) - size * 0.35 * Math.cos(ang));
+    const { x, y } = telaParaPdf(u, v, W, H, rot);
+    page.drawText(texto, { x, y, size, font, color: rgb(r, g, b), opacity, rotate: degrees((ang * 180) / Math.PI + rot) });
   }
   onProgress(0.95, 'Salvando…');
   const bytes = await doc.save();

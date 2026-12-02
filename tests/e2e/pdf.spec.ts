@@ -193,3 +193,43 @@ test('preencher-formulario-pdf: lista os campos, preenche e salva; PDF sem campo
   expect(form.getTextField('nome').getText()).toBe('José da Conceição');
   expect(form.getCheckBox('aceito').isChecked()).toBe(true);
 });
+
+/** Onde cada texto aparece na página como se vê (x, y em % da largura/altura, de cima para baixo). */
+async function posicoes(pdf: Buffer) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(pdf), isEvalSupported: false }).promise;
+  const pg = await doc.getPage(1);
+  const vp = pg.getViewport({ scale: 1 });
+  const { items } = await pg.getTextContent();
+  return items.filter((i) => 'str' in i).map((i) => {
+    const m = pdfjs.Util.transform(vp.transform, (i as { transform: number[] }).transform);
+    return { str: (i as { str: string }).str, x: (m[4] / vp.width) * 100, y: (m[5] / vp.height) * 100 };
+  });
+}
+
+test('numerar-paginas-pdf: em página girada 90° o número sai embaixo, como ela aparece', async ({ page }) => {
+  await page.goto('/numerar-paginas-pdf/');
+  await page.locator('#entrada').setInputFiles(F + 'girado.pdf');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const n = (await posicoes(await baixar(page, /Baixar girado_numerado\.pdf/))).find((p) => p.str === '1')!;
+  expect(n.y).toBeGreaterThan(90);
+  expect(n.x).toBeGreaterThan(40);
+  expect(n.x).toBeLessThan(60);
+});
+
+test('marca-dagua-pdf: em página girada 90° a marca começa à esquerda e embaixo, na diagonal', async ({ page }) => {
+  await page.goto('/marca-dagua-pdf/');
+  await page.locator('#entrada').setInputFiles(F + 'girado.pdf');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const m = (await posicoes(await baixar(page, /Baixar girado_marca\.pdf/))).find((p) => p.str === 'CÓPIA')!;
+  expect(m.x).toBeLessThan(40);
+  expect(m.y).toBeGreaterThan(55);
+});
+
+test('fotos-para-pdf: foto HEIC (iPhone) vira página de PDF', async ({ page }) => {
+  await page.goto('/fotos-para-pdf/');
+  await page.locator('#entrada').setInputFiles('tests/fixtures/fotos/foto.heic');
+  await page.getByRole('button', { name: 'Começar' }).click();
+  const pdf = await PDFDocument.load(await baixar(page, /Baixar fotos\.pdf/));
+  expect(pdf.getPageCount()).toBe(1);
+});

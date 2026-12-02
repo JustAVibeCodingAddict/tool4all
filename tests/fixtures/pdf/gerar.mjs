@@ -16,3 +16,8 @@ p.drawText('Nome:', { x: 30, y: 350, size: 12, font: f });
 const tf = form.createTextField('nome'); tf.addToPage(p, { x: 80, y: 340, width: 180, height: 24 });
 const cb = form.createCheckBox('aceito'); cb.addToPage(p, { x: 30, y: 300, width: 18, height: 18 });
 writeFileSync(out + 'formulario.pdf', await d.save());
+// Página girada 90° (como PDF escaneado de lado)
+const g = await PDFDocument.create(); const gf = await g.embedFont(StandardFonts.Helvetica);
+const gp = g.addPage([300, 400]); gp.drawText('Pagina girada', { x: 30, y: 350, size: 16, font: gf });
+gp.setRotation((await import('pdf-lib')).degrees(90));
+writeFileSync(out + 'girado.pdf', await g.save());
