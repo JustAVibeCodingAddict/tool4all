@@ -141,3 +141,39 @@ test('arquivo solto na página inicial chega na ferramenta escolhida', async ({ 
   await page.reload();
   await expect(page.locator('.arquivos li')).toHaveCount(0);
 });
+
+test('créditos e licenças: lista as bibliotecas com o texto da licença', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Créditos e licenças' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Créditos e licenças');
+  await expect(page.getByText(/LGPL-3\.0/).first()).toBeVisible();
+  await expect(page.getByText('lame.sourceforge.io', { exact: false }).first()).toBeVisible();
+  await page.getByText('Ver o texto da licença (COPYING)').click();
+  await expect(page.locator('pre').filter({ hasText: 'GNU LIBRARY GENERAL PUBLIC LICENSE' })).toBeVisible();
+});
+
+test('arquivo guardado que ninguém usou é apagado ao abrir outra página do site', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#solte-arquivo').setInputFiles('tests/fixtures/exemplo.txt');
+  // simula a pessoa desistir: guarda e vai para uma página que não é ferramenta
+  await page.evaluate(async () => {
+    const r = indexedDB.open('arquivo-livre', 1);
+    await new Promise((ok) => { r.onupgradeneeded = () => r.result.createObjectStore('pendente'); r.onsuccess = ok; });
+    const tx = r.result.transaction('pendente', 'readwrite');
+    tx.objectStore('pendente').put({ files: [new File(['x'], 'esquecido.txt')], em: Date.now() }, 'pendente');
+    await new Promise((ok) => (tx.oncomplete = ok));
+    r.result.close();
+  });
+  await page.goto('/privacidade/');
+  await page.waitForTimeout(300);
+  await page.goto('/criar-zip/');
+  await expect(page.locator('.arquivos li')).toHaveCount(0);
+});
+
+test('erro na ferramenta devolve o foco ao botão', async ({ page }) => {
+  await page.goto('/teste-modelo/');
+  await page.getByRole('button', { name: 'Começar' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert')).toHaveText('Escolha um arquivo primeiro (passo 1).');
+  await expect(page.getByRole('button', { name: 'Começar' })).toBeFocused();
+});

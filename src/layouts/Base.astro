@@ -57,12 +57,16 @@ const fullTitle = title.includes('Arquivo Livre') ? title : `${title} | Arquivo 
             <li><a href="/">Página inicial</a></li>
             <li><a href="/privacidade/">Privacidade</a></li>
             <li><a href="https://github.com/justavibecodingaddict/tool4all">Código aberto (AGPL-3.0)</a></li>
+            <li><a href="/licencas/">Créditos e licenças</a></li>
           </ul>
         </nav>
         <p class="soft">Sem anúncios, sem cookies, sem coleta de dados.</p>
       </div>
     </footer>
     <script>
+      import { pegar } from '../lib/levar-arquivo';
+      // Página que não é de ferramenta: apaga qualquer arquivo que tenha ficado guardado vindo da página inicial.
+      if (!document.querySelector('[data-ferramenta]')) pegar();
       const btn = document.getElementById('aplus')!;
       const sync = () => btn.setAttribute('aria-pressed', String(document.documentElement.classList.contains('grande')));
       sync();

@@ -215,6 +215,8 @@ const cfg = { id: tool.id, input: tool.input, mainThread: !!tool.mainThread, wei
         erro.textContent = msg || 'Algo deu errado. Tente de novo; se continuar, tente com outro arquivo.';
       } finally {
         iniciar.disabled = false;
+        // O botão fica desligado durante o trabalho e o foco se perde; em caso de erro, volta para ele (a mensagem é lida pelo role=alert).
+        if (pronto.hidden) iniciar.focus();
       }
     });
 

@@ -30,7 +30,7 @@ const weightIcon = { leve: 'Feather', medio: 'Package', pesado: 'HardDriveDownlo
 const custom = Astro.slots.has('default');
 ---
 <Base title={tool.title} description={tool.description}>
-  <div class="wrap">
+  <div class="wrap" data-ferramenta>
     <nav aria-label="Você está em" class="trilha">
       <a href="/">Início</a> <span aria-hidden="true">›</span> <a href={`/categoria/${cat.id}/`}>{cat.name}</a>
     </nav>

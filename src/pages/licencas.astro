@@ -1,0 +1,56 @@
+---
+// Créditos e licenças das peças de terceiros que o site entrega ao navegador (exigência das licenças LGPL, Apache, MPL, OFL etc.).
+// Os textos são lidos de node_modules na hora do build, então ficam sempre iguais aos da versão instalada.
+import { readFileSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+
+const ler = (p: string) => readFileSync(`${process.cwd()}/node_modules/${p}`, "utf8"); // o build roda na raiz do projeto
+const versao = (pkg: string) => JSON.parse(ler(`${pkg}/package.json`)).version as string;
+type Peca = { nome: string; pkg: string; licenca: string; uso: string; fonte: string; arquivos: string[]; nota?: string };
+const pecas: Peca[] = [
+  { nome: 'pdf-lib', pkg: 'pdf-lib', licenca: 'MIT', uso: 'criar e editar PDF', fonte: 'https://github.com/Hopding/pdf-lib', arquivos: ['pdf-lib/LICENSE.md'] },
+  { nome: 'PDF.js', pkg: 'pdfjs-dist', licenca: 'Apache-2.0', uso: 'ler e desenhar PDF', fonte: 'https://github.com/mozilla/pdf.js', arquivos: ['pdfjs-dist/LICENSE'] },
+  { nome: 'heic-to (com libheif e libde265)', pkg: 'heic-to', licenca: 'LGPL-3.0', uso: 'abrir foto HEIC do iPhone', fonte: 'https://github.com/hoppergee/heic-to', arquivos: ['heic-to/LICENSE'], nota: 'Usa libheif (https://github.com/strukturag/libheif) e libde265 (https://github.com/strukturag/libde265), também LGPL. Texto completo da LGPL-3.0: https://www.gnu.org/licenses/lgpl-3.0.html e da GPL-3.0: https://www.gnu.org/licenses/gpl-3.0.html. A biblioteca é carregada como arquivo separado e pode ser trocada por outra versão.' },
+  { nome: 'Mediabunny', pkg: 'mediabunny', licenca: 'MPL-2.0', uso: 'ler e gravar áudio e vídeo', fonte: 'https://github.com/Vanilagy/mediabunny', arquivos: ['mediabunny/LICENSE'] },
+  { nome: 'Mediabunny MP3 encoder (com LAME)', pkg: '@mediabunny/mp3-encoder', licenca: 'MPL-2.0 e LGPL-2.0 (LAME)', uso: 'criar MP3', fonte: 'https://github.com/Vanilagy/mediabunny', arquivos: ['@mediabunny/mp3-encoder/LICENSE', '@mediabunny/mp3-encoder/licenses/lame/COPYING'], nota: 'Codificação MP3 feita com o LAME (https://lame.sourceforge.io).' },
+  { nome: 'web-noise-suppressor (com RNNoise)', pkg: '@sapphi-red/web-noise-suppressor', licenca: 'MIT (RNNoise: BSD-3-Clause)', uso: 'limpar ruído de fundo', fonte: 'https://github.com/sapphi-red/web-noise-suppressor', arquivos: ['@sapphi-red/web-noise-suppressor/LICENSE'], nota: 'Baseado no RNNoise da Xiph.Org (https://github.com/xiph/rnnoise) via rnnoise-wasm (https://github.com/shiguredo/rnnoise-wasm).' },
+  { nome: 'zxing-wasm (com zxing-cpp)', pkg: 'zxing-wasm', licenca: 'MIT (zxing-cpp: Apache-2.0)', uso: 'ler QR code e código de barras', fonte: 'https://github.com/Sec-ant/zxing-wasm', arquivos: ['zxing-wasm/LICENSE'], nota: 'Usa zxing-cpp (https://github.com/zxing-cpp/zxing-cpp), Apache-2.0.' },
+  { nome: 'SheetJS Community Edition', pkg: 'xlsx', licenca: 'Apache-2.0', uso: 'ler e criar planilhas', fonte: 'https://git.sheetjs.com/SheetJS/sheetjs', arquivos: ['xlsx/LICENSE'] },
+  { nome: 'fflate', pkg: 'fflate', licenca: 'MIT', uso: 'criar e abrir ZIP', fonte: 'https://github.com/101arrowz/fflate', arquivos: ['fflate/LICENSE'] },
+  { nome: 'node-qrcode', pkg: 'qrcode', licenca: 'MIT', uso: 'criar QR code', fonte: 'https://github.com/soldair/node-qrcode', arquivos: ['qrcode/license'] },
+  { nome: 'JsBarcode', pkg: 'jsbarcode', licenca: 'MIT', uso: 'criar código de barras', fonte: 'https://github.com/lindell/JsBarcode', arquivos: [], nota: 'Licença MIT: https://github.com/lindell/JsBarcode/blob/master/MIT-LICENSE.txt' },
+  { nome: 'Lucide (ícones)', pkg: '@lucide/astro', licenca: 'ISC', uso: 'ícones', fonte: 'https://github.com/lucide-icons/lucide', arquivos: ['@lucide/astro/LICENSE'] },
+  { nome: 'Bricolage Grotesque (fonte)', pkg: '@fontsource-variable/bricolage-grotesque', licenca: 'OFL-1.1', uso: 'letra dos títulos', fonte: 'https://github.com/ateliertriay/bricolage', arquivos: ['@fontsource-variable/bricolage-grotesque/LICENSE'] },
+  { nome: 'Atkinson Hyperlegible Next (fonte)', pkg: '@fontsource-variable/atkinson-hyperlegible-next', licenca: 'OFL-1.1', uso: 'letra do texto', fonte: 'https://www.brailleinstitute.org/freefont/', arquivos: ['@fontsource-variable/atkinson-hyperlegible-next/LICENSE'] },
+  { nome: 'Astro', pkg: 'astro', licenca: 'MIT', uso: 'montar o site', fonte: 'https://github.com/withastro/astro', arquivos: ['astro/LICENSE'] },
+].map((p) => ({ ...p, nome: `${p.nome} ${versao(p.pkg)}` }));
+---
+<Base title="Créditos e licenças" description="Peças de código aberto usadas pelo Arquivo Livre, com licença e link do código-fonte.">
+  <article class="wrap texto">
+    <h1>Créditos e licenças</h1>
+    <p class="lead">O Arquivo Livre é código aberto (licença <a href="https://github.com/justavibecodingaddict/tool4all/blob/main/LICENSE">AGPL-3.0</a>, código em <a href="https://github.com/justavibecodingaddict/tool4all">github.com/justavibecodingaddict/tool4all</a>) e usa estas peças de outras pessoas. Obrigado a todas elas.</p>
+    <ul class="pecas">
+      {pecas.map((p) => (
+        <li>
+          <h2>{p.nome}</h2>
+          <p>Para: {p.uso}. Licença: <strong>{p.licenca}</strong>. Código-fonte: <a href={p.fonte}>{p.fonte.replace('https://', '')}</a></p>
+          {p.nota && <p class="soft">{p.nota}</p>}
+          {p.arquivos.map((a) => (
+            <details>
+              <summary>Ver o texto da licença ({a.split('/').pop()})</summary>
+              <pre>{ler(a)}</pre>
+            </details>
+          ))}
+        </li>
+      ))}
+    </ul>
+  </article>
+</Base>
+<style>
+  .texto { max-width: 52rem; padding-top: 2rem; }
+  .pecas { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+  .pecas li { background: var(--surface); border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--shadow-paper); overflow-wrap: anywhere; }
+  .pecas h2 { font-size: 1.2em; }
+  summary { cursor: pointer; font-weight: 700; min-height: var(--tap); display: flex; align-items: center; }
+  pre { white-space: pre-wrap; font-size: .8em; max-height: 24rem; overflow: auto; background: var(--bg); padding: .75rem; border-radius: 8px; }
+</style>
