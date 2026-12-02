@@ -5,9 +5,19 @@
 import { cpSync, rmSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+// @imgly/background-removal-data: só o modelo "small", em pedaços com nome de hash.
+const imglyUsados = (() => {
+  const r = JSON.parse(readFileSync('node_modules/@imgly/background-removal-data/dist/resources.json', 'utf8'));
+  const chaves = ['/models/small'];
+  return new Set(['resources.json', ...chaves.flatMap((k) => r[k].chunks.map((c) => c.hash))]);
+})();
+
 const motores = [
   // libarchive.js: só o worker e o wasm (precisam ficar na mesma pasta)
   { pkg: 'libarchive.js', from: 'dist', filter: (c) => !/\.(mjs|d\.ts)$/.test(c) && !/dist[\\/](build|libarchive\.js)$/.test(c) },
+  { pkg: '@imgly/background-removal-data', from: 'dist', filter: (c) => statSync(c).isDirectory() || imglyUsados.has(c.split(/[\\/]/).pop()) },
+  // O .mjs e o .wasm do onnxruntime na versão que o motor espera (os do pacote de dados são de outra versão e quebram; o CSP também não deixa importar .mjs de blob:).
+  { pkg: 'onnxruntime-web', from: 'dist', filter: (c) => /dist$|ort-wasm-simd-threaded\.(mjs|wasm)$/.test(c) },
   // { pkg: 'nome-do-pacote', from: 'pasta/dentro/do/pacote', filter: (caminho) => true },
   // PDF (Fase 2): só os arquivos que o navegador realmente baixa.
   { pkg: '@jspawn/ghostscript-wasm', filter: (p) => statSync(p).isDirectory() || p.endsWith('gs.wasm') },
