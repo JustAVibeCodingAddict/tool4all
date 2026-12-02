@@ -1,150 +1,210 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
 > Status: **só planejamento**. Nada foi construído ainda.
-> Data: 02/12/2026.
+> Versão 2 — 02/12/2026. Mudança: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
 
 ## PARTE 1 — Para você (sem jargão)
 
 ### A ideia em uma frase
-Um site em português com as ferramentas de arquivo que todo mundo precisa no dia a dia (juntar PDF, diminuir PDF, foto para concurso, Word para PDF, tirar senha de boleto…), **grátis de verdade, sem limite, sem cadastro e sem marca d'água**.
+Um site em português com **todas as ferramentas de arquivo** que as pessoas precisam no dia a dia e que outros sites escondem atrás de pagamento: PDF, foto, áudio do WhatsApp, vídeo, QR code, currículo, arquivo RAR… **Grátis de verdade, sem limite, sem cadastro, sem marca d'água.**
 
-### Por que outros sites cobram (o que a pesquisa mostrou)
-- O **Smallpdf** só deixa fazer **2 tarefas por dia** no plano grátis. Juntar e comprimir já gasta tudo.
-- O **iLovePDF** limita tamanho de arquivo, quantidade por dia e trava OCR (ler texto de documento escaneado), lote e outras funções no plano pago.
-- A reclamação mais comum: a pessoa envia o arquivo, espera processar e **só no final** descobre que tem que pagar.
-- Motivo real dos limites: esses sites processam o arquivo **no computador deles**, e isso custa dinheiro. Por isso eles limitam.
+### Onde os outros sites cobram (o que a pesquisa mostrou)
+| Tipo de ferramenta | Como os sites "grátis" pegam a pessoa |
+|---|---|
+| PDF (juntar, comprimir, converter) | Smallpdf: **2 tarefas por dia**. iLovePDF: limite de tamanho, de tarefas por dia, e OCR/lote só no pago. |
+| Vídeo e áudio (cortar, converter, comprimir) | 123apps: **5 arquivos por dia**, até 500 MB, com anúncios. |
+| QR code | O pior golpe da lista: o QR "grátis" **para de funcionar depois de 7 a 14 dias** se a pessoa não assinar — muitas vezes já impresso em cartão, panfleto e convite de casamento. |
+| Currículo | No Brasil, sites cobram R$ 3–5 "para baixar o PDF" e depois **cobram assinatura escondida** (há reclamações de R$ 144+ no cartão). |
+| Remover fundo de foto | remove.bg: grátis só em **baixa resolução** (0,25 megapixel); em boa qualidade, paga. |
+| Transcrever áudio em texto | TurboScribe: **3 transcrições por dia**, de até 30 minutos. |
+| Gravar a tela | Muitos colocam **marca d'água** ou limite de tempo — a marca d'água é o paywall. |
+| Melhorar foto, separar voz da música, texto em voz | Créditos, assinatura de US$ 4–30 por mês. |
 
 ### Como o Arquivo Livre consegue ser grátis para sempre
-O trabalho é feito **no próprio celular ou computador da pessoa**, dentro do navegador. O arquivo **nunca sai do aparelho**.
-- Não temos servidor para pagar → não precisamos limitar nada.
-- É mais seguro: documentos com CPF, contratos e exames não vão para ninguém.
-- É mais rápido: não precisa enviar e baixar o arquivo.
-- O site fica hospedado de graça no GitHub Pages.
+Tudo é feito **no próprio celular ou computador da pessoa**, dentro do navegador. O arquivo **nunca sai do aparelho**.
+- Sem servidor para pagar → nada para limitar.
+- Mais seguro: documento com CPF, áudio pessoal, foto de família não vão para ninguém.
+- Mais rápido: não precisa enviar e baixar.
+- Hospedagem grátis no GitHub Pages.
 
-O único "custo" é para a pessoa: algumas ferramentas pesadas (ex.: Word para PDF) precisam baixar um "motor" na primeira vez. O site **avisa antes** quanto vai baixar. Depois fica guardado.
+Hoje o navegador já consegue até rodar "inteligência artificial" no aparelho (transcrever áudio, tirar fundo de foto, gerar voz). Outros projetos abertos já fazem isso de graça para centenas de milhares de pessoas, sem servidor.
+
+O único "custo" é para a pessoa: ferramentas pesadas baixam um "motor" na primeira vez (de 5 MB a ~170 MB). O site **avisa antes** quanto vai baixar e guarda para as próximas vezes.
 
 ### Decisões que eu tomei (você pode vetar qualquer uma)
 | Assunto | Decisão | Por quê |
 |---|---|---|
-| Nome do site | **Arquivo Livre** | Fala português, explica tudo: arquivo + livre (grátis e sem amarras). Fácil para qualquer idade. |
-| Nome do repositório | Continua `tool4all` | Trocar muda o endereço do site. Não vale a pena. |
-| Anúncios | **Nenhum no lançamento** | Anúncio confunde pessoas mais velhas ("isso é botão de baixar?"). Dá para decidir depois. |
-| Cadastro / login | **Nunca** | É justamente o que irrita nos concorrentes. |
-| Coleta de dados | **Nenhuma**. Sem cookies. | Facilita a LGPD e combina com a promessa de privacidade. |
-| Código aberto | **Sim** (licença AGPL-3.0) | Algumas peças que vamos usar (remover fundo, compressão) exigem isso. E aumenta a confiança: qualquer um pode conferir que o arquivo não sai do aparelho. |
+| Nome do site | **Arquivo Livre** | Continua servindo: foto, áudio e vídeo também são arquivos. Fácil para qualquer idade. |
+| Nome do repositório | Continua `tool4all` | Trocar muda o endereço do site. |
+| Anúncios | **Nenhum no lançamento** | Anúncio confunde pessoas mais velhas ("isso é o botão de baixar?"). |
+| Cadastro / login | **Nunca** | É exatamente o que irrita nos concorrentes. |
+| Coleta de dados | **Nenhuma**. Sem cookies. | LGPD simples e combina com a promessa de privacidade. |
+| Código aberto | **Sim** (licença AGPL-3.0) | Algumas peças que vamos usar exigem isso. E qualquer um pode conferir que o arquivo não sai do aparelho. |
+| Calculadoras | **Fora** | Como você pediu. |
 
 ### O que eu preciso que você ative (quando eu avisar, na Fase 0)
-1. **Deixar o repositório público.** No plano grátis do GitHub, o GitHub Pages **só funciona em repositório público**. (Hoje o `tool4all` está privado.)
-   - GitHub → repositório → *Settings* → *General* → lá embaixo, *Change visibility* → *Public*.
+1. **Deixar o repositório público.** No plano grátis do GitHub, o GitHub Pages **só funciona em repositório público**.
+   *Settings* → *General* → lá embaixo, *Change visibility* → *Public*.
 2. **Ligar o GitHub Pages pelo GitHub Actions.**
-   - *Settings* → *Pages* → em *Source*, escolher **GitHub Actions**.
-3. Mais nada. Não precisa de conta paga, domínio nem servidor.
+   *Settings* → *Pages* → em *Source*, escolher **GitHub Actions**.
+3. Mais nada. Sem conta paga, domínio ou servidor.
 
-Endereço do site depois de ativo: `https://justavibecodingaddict.github.io/tool4all/`
+Endereço depois de ativo: `https://justavibecodingaddict.github.io/tool4all/`
 
-### As ferramentas (organizadas por "o que você quer fazer")
-As pessoas não pensam em "formato", pensam em **tarefa**. Por isso o site é organizado assim:
+### O catálogo completo (62 ferramentas, organizadas por "o que você quer fazer")
+Legenda do peso para a pessoa: 🟢 leve (abre na hora) · 🟡 médio (baixa 5–40 MB uma vez) · 🔴 pesado (baixa 40–200 MB uma vez)
 
-**1. Juntar e organizar PDF**
-- Juntar PDFs · Separar PDF · Organizar páginas (girar, apagar, mudar a ordem) · Numerar páginas · Marca d'água
+**1. PDF — juntar e organizar**
+- 🟢 Juntar PDFs · Separar PDF · Organizar páginas (girar, apagar, mudar ordem) · Numerar páginas · Marca d'água no PDF · Assinar PDF (desenho/foto da assinatura) · Preencher formulário PDF
 
-**2. Diminuir o tamanho**
-- Diminuir PDF — com botões prontos: "caber em 30 MB (gov.br)", "10 MB", "5 MB", "2 MB"
-- Diminuir foto para KB — botões prontos: "100 KB (concursos)", "200 KB", "70 KB (Lattes)"
-- Mudar tamanho da imagem
+**2. Diminuir tamanho**
+- 🟡 Diminuir PDF — botões prontos "caber em 30 MB (gov.br)", "10 MB", "5 MB", "2 MB"
+- 🟢 Diminuir foto para KB — "100 KB (concursos)", "200 KB", "70 KB (Lattes)"
+- 🟡 Diminuir vídeo para o WhatsApp (até 16 MB) ou para e-mail (25 MB)
+- 🟢 Mudar tamanho da foto
 
 **3. Transformar em PDF**
-- Fotos para PDF (inclusive foto de iPhone, que vem em HEIC) · Word para PDF · Excel para PDF · PowerPoint para PDF · Texto para PDF
+- 🟢 Fotos para PDF (inclusive foto de iPhone/HEIC) · Texto para PDF
+- 🔴 Word para PDF · Excel para PDF · PowerPoint para PDF
 
 **4. Transformar o PDF em outra coisa**
-- PDF para imagem (JPG/PNG) · PDF para Word · PDF para Excel · Copiar o texto do PDF
+- 🟢 PDF para imagem (JPG/PNG) · Copiar o texto do PDF
+- 🔴 PDF para Word · PDF para Excel
 
-**5. Documento escaneado**
-- Ler texto de documento escaneado (OCR em português) — os órgãos do governo pedem PDF "com OCR"
+**5. Documento escaneado e senhas**
+- 🟡 Ler texto de documento escaneado (OCR em português) — o governo pede PDF "com OCR"
+- 🟡 Colocar senha no PDF · **Tirar senha do PDF** (quando você sabe a senha — fatura/boleto travado com CPF)
 
-**6. Assinar e senha**
-- Assinar PDF (desenhar com o dedo, digitar ou foto da assinatura)
-- Colocar senha no PDF
-- **Tirar senha do PDF** (quando você sabe a senha — ex.: fatura e boleto que vêm travados com o CPF)
-- Preencher formulário PDF
+**6. Fotos**
+- 🟢 Converter foto (HEIC→JPG, WEBP→JPG, PNG↔JPG) · Cortar · Girar · Marca d'água na foto · **Tirar dados escondidos da foto** (local GPS, modelo do celular) · Borrar parte da foto (rosto, placa, documento) · Juntar fotos (colagem simples)
+- 🟡 **Remover fundo** (qualidade total, sem crédito) · **Foto 3x4** (corta, fundo branco, monta folha para imprimir)
+- 🔴 **Melhorar foto** (aumentar resolução 2x/4x com IA)
 
-**7. Fotos**
-- Converter foto (HEIC→JPG, WEBP→JPG, PNG↔JPG) · Remover fundo · **Foto 3x4** (corta, fundo branco e monta folha para imprimir) · Cortar foto
+**7. Áudio**
+- 🟢 **Áudio do WhatsApp para MP3** · Converter áudio (MP3, WAV, M4A, OGG) · Cortar áudio · Juntar áudios · Fazer toque de celular · Aumentar/diminuir volume · Gravador de voz
+- 🟢 **Limpar ruído de fundo** de gravação de voz
+- 🔴 **Transcrever áudio em texto** (português, sem limite de minutos) · Texto em voz (voz brasileira natural)
+- 🔴 Separar voz da música (karaokê / só a voz)
 
-**8. Planilhas**
-- Excel ↔ CSV
+**8. Vídeo**
+- 🟡 Cortar vídeo · Converter vídeo (MOV→MP4 etc.) · **Tirar o áudio do vídeo (MP3)** · Vídeo para GIF · Tirar o som do vídeo · Girar vídeo
+- 🔴 **Gerar legenda automática** (arquivo .SRT em português)
+- 🟢 **Gravar a tela** do computador (com ou sem câmera, sem marca d'água, sem limite de tempo)
 
-**Depois (fase final):** vídeo para MP3, diminuir vídeo para WhatsApp, funcionar sem internet, escanear documento pela câmera.
+**9. QR code e códigos**
+- 🟢 **Criar QR code que nunca expira** (link, Wi-Fi, WhatsApp, contato, texto) — com cor e logo
+- 🟢 **QR code do Pix** (copia e cola + imagem, com ou sem valor)
+- 🟢 Ler QR code de uma foto/print · Criar código de barras
+
+**10. Arquivos compactados e planilhas**
+- 🟢 Criar ZIP · Abrir ZIP
+- 🟡 **Abrir RAR e 7z** (muita gente não consegue no celular)
+- 🟢 Excel ↔ CSV
+
+**11. Documentos prontos para preencher**
+- 🟢 **Currículo** (modelos bonitos, baixa o PDF **sem pagar nada**, fica salvo só no seu aparelho)
+- 🟢 **Recibo** (com valor escrito por extenso)
+
+**Fica para o final:** funcionar sem internet, escanear documento pela câmera, livro digital (EPUB→PDF).
+
+### O que eu decidi deixar de fora (e por quê)
+| Ferramenta | Motivo |
+|---|---|
+| Baixar vídeo do YouTube/Instagram | Viola as regras dessas plataformas e direitos autorais; também exigiria servidor. |
+| Remover marca d'água de foto/vídeo dos outros | Serve principalmente para usar conteúdo alheio sem permissão. |
+| Gerar imagens com IA, "conversar com PDF", traduzir documentos | Precisa de servidor caro ou modelos enormes; foge do "grátis para sempre". |
+| Clonar voz, trocar rosto | Risco alto de golpe e uso indevido. |
+| Calculadoras e contadores | Você pediu para não incluir. |
+| Assinatura digital com certificado (ICP-Brasil) | Exige certificado da pessoa; a página aponta para o assinador gratuito do gov.br. |
 
 ### Como vai ser o visual (nada genérico)
-- **Ideia central: "papel e marca-texto".** Fundo cor de papel (bege bem claro), texto escuro, e um destaque amarelo como se fosse grifado com marca-texto. Os arquivos aparecem como folhinhas de papel com a ponta dobrada.
-- **Cor principal: verde-escuro** (passa confiança e "pode ir"). Cada tipo de arquivo tem sua cor **e** seu nome escrito (PDF vermelho, Word azul, Excel verde, PowerPoint laranja, Foto roxo) — nunca só a cor.
-- **Letra grande e muito legível** (fonte feita para baixa visão). Botões grandes, fáceis de tocar.
-- **Botão "A+"** para aumentar a letra do site inteiro.
-- **Tela inicial:**
-  1. Uma caixa grande: **"O que você precisa fazer?"** — a pessoa escreve do jeito dela ("juntar", "diminuir", "foto do concurso", "boleto com senha") e o site acha.
-  2. **"Solte um arquivo aqui e eu mostro o que dá para fazer com ele."** — a pessoa arrasta qualquer arquivo e o site sugere as ferramentas certas. Ideal para quem não sabe o nome da ferramenta.
-  3. As categorias acima, em cartões.
-- **Toda ferramenta tem os mesmos 3 passos visíveis:** ① Escolha o arquivo → ② Ajuste → ③ Baixe. Barra de progresso com texto honesto ("Juntando página 4 de 12…"). No final: tamanho antes e depois.
-- Faixa fixa em toda ferramenta: **"Grátis de verdade. Sem limite. Sem cadastro. Seu arquivo não sai do seu aparelho."**
-- Movimento suave e discreto; quem desliga animações no aparelho não vê animação nenhuma.
-- Modo escuro automático para quem usa o celular no escuro.
+- **Ideia central: "papel e marca-texto".** Fundo cor de papel, texto escuro, destaque amarelo como marca-texto. Os arquivos aparecem como folhinhas com a ponta dobrada.
+- **Cor principal: verde-escuro.** Cada tipo de arquivo tem cor **e** nome escrito (PDF, Word, Excel, Foto, Áudio, Vídeo…) — nunca só a cor.
+- **Letra grande e muito legível**, botões grandes, botão **"A+"** para aumentar a letra.
+- **Com 62 ferramentas, achar é o mais importante.** A tela inicial tem:
+  1. Caixa grande **"O que você precisa fazer?"** — a pessoa escreve do jeito dela ("áudio do zap", "foto do concurso", "boleto com senha", "qr code pix") e o site acha.
+  2. **"Solte um arquivo aqui e eu mostro o que dá para fazer com ele."** Solta um áudio → aparece "Transformar em MP3, Transcrever, Cortar…". Solta um PDF → aparece "Juntar, Diminuir, Assinar…".
+  3. **"As mais usadas"** (uma fileira curta).
+  4. As 11 categorias em cartões.
+- **Toda ferramenta tem os mesmos 3 passos:** ① Escolha o arquivo → ② Ajuste → ③ Baixe. Progresso com texto honesto. No fim, tamanho antes e depois.
+- Faixa fixa: **"Grátis de verdade. Sem limite. Sem cadastro. Seu arquivo não sai do seu aparelho."**
+- Movimento suave e discreto; modo escuro automático.
 
 ### Ordem de construção
 | Fase | O que entra | Resultado |
 |---|---|---|
-| **0 — Base** | Visual, tela inicial, busca, página modelo de ferramenta, página de privacidade, publicação automática | Site no ar, ainda sem ferramentas. **Aqui eu peço para você ativar o Pages.** |
-| **1 — As mais procuradas (leves)** | Juntar, Separar, Organizar, Fotos→PDF, PDF→Imagem, Diminuir foto para KB, Mudar tamanho, Converter foto, Assinar, Numerar, Marca d'água, Texto→PDF, Excel↔CSV | **Lançamento.** Já resolve a maior parte do dia a dia. |
-| **2 — Motores médios** | Diminuir PDF, Colocar/Tirar senha, OCR, Copiar texto, Remover fundo, Foto 3x4, Preencher formulário | Fecha as ferramentas que os concorrentes mais cobram. |
-| **3 — Office (pesado)** | Word/Excel/PowerPoint→PDF, PDF→Word, PDF→Excel | Antes, um teste técnico para confirmar que roda bem no GitHub Pages. |
-| **4 — Extras** | Vídeo/áudio, funcionar offline, scanner pela câmera | Bônus. |
+| **0 — Base** | Visual, tela inicial, busca, "solte um arquivo", página modelo, privacidade, publicação automática | Site no ar. **Aqui eu peço para você ativar o Pages.** |
+| **1 — Leves e mais procuradas** (todas 🟢) | PDF básico, fotos básicas, QR code + Pix, áudio do WhatsApp→MP3 e áudio básico, limpar ruído, gravar tela e voz, ZIP, Excel↔CSV, currículo, recibo | **Lançamento** com 38 ferramentas. |
+| **2 — Motores médios** (🟡) | Diminuir PDF, senha, OCR, remover fundo, foto 3x4, vídeo (cortar, converter, comprimir para WhatsApp, GIF, tirar áudio), abrir RAR/7z | Fecha o que os concorrentes mais cobram. |
+| **3 — Office** (🔴) | Word/Excel/PowerPoint→PDF, PDF→Word/Excel | Antes, um teste técnico para confirmar que roda no GitHub Pages. |
+| **4 — IA no aparelho** (🔴) | Transcrever áudio, legenda automática, texto em voz, melhorar foto, separar voz da música | Os "premium" dos outros, de graça. |
+| **5 — Extras** | Funcionar sem internet, scanner pela câmera, EPUB | Bônus. |
 
 ### Riscos que você precisa saber
-1. **Word/Excel/PowerPoint para PDF é a parte mais difícil.** O "motor" pesa bastante (dezenas de MB na primeira vez) e precisa de um truque técnico para rodar no GitHub Pages. Funciona em outros projetos, mas vou testar antes de prometer. Se não ficar bom, existe um plano B mais leve (com qualidade um pouco menor em documentos muito enfeitados).
-2. **PDF para Word nunca fica perfeito** em nenhum site do mundo (nem nos pagos). Vamos deixar isso claro na página.
-3. **Celular muito antigo** pode ficar lento com arquivos grandes. O site vai avisar quando o arquivo for grande.
-4. **Assinatura do site é "desenho" da assinatura**, não tem valor de certificado digital. Para valor jurídico, a página indica o assinador gratuito do gov.br.
+1. **Word/Excel/PowerPoint para PDF** é o mais difícil: motor grande e um truque técnico para rodar no GitHub Pages. Vou testar antes. Plano B mais leve existe (qualidade um pouco menor em documentos muito enfeitados).
+2. **Ferramentas de IA (🔴) dependem do aparelho.** Em computador bom e celular recente funcionam bem; em celular antigo podem ficar lentas ou não abrir. O site vai testar o aparelho e avisar **antes** de baixar, em vez de travar no meio.
+3. **Gravar a tela só funciona no computador.** Celulares não deixam sites gravarem a tela (o site avisa e ensina o gravador do próprio celular).
+4. **PDF para Word nunca fica perfeito** em nenhum site, nem nos pagos. A página vai deixar isso claro.
+5. **Limite de banda do GitHub Pages** (100 GB/mês). Por isso os motores pesados ficam em servidores públicos gratuitos de arquivos (jsDelivr, Hugging Face), não no nosso site. Nenhum dado da pessoa vai junto — só o download do motor.
+6. **QR do Pix:** o site só gera o código; ele não confirma pagamento e recibo não é nota fiscal. A página diz isso.
 
 ---
 
 ## PARTE 2 — Técnico (para quem for construir)
 
 ### Princípios
-- **100% client-side.** Nenhum arquivo do usuário é enviado a lugar nenhum. Nenhum `fetch` com dados do usuário. Sem analytics com cookies.
-- **Carregar motor só quando a ferramenta abre** (import dinâmico). A home precisa ser leve (< 150 KB de JS).
-- **Avisar antes de baixar motor > 5 MB** ("Esta ferramenta baixa 18 MB na primeira vez. Continuar?") e guardar em cache.
-- **Processar em Web Worker** para não travar a tela.
-- **Nada de dependência para poucas linhas.** Cada biblioteca abaixo resolve algo grande.
+- **100% client-side.** Nenhum arquivo, texto ou chave Pix do usuário sai do navegador. Nenhum `fetch` com dado do usuário. Sem analytics com cookies.
+- **Motor só carrega quando a ferramenta abre** (import dinâmico). Home < 150 KB de JS.
+- **Aviso antes de baixar motor > 5 MB** com tamanho real, e cache (Cache API).
+- **Checagem de capacidade antes do motor 🔴**: WebGPU? memória (`navigator.deviceMemory`)? Se não der, explica e oferece alternativa (modelo menor).
+- **Processamento em Web Worker** para não travar a tela.
+- **Motores grandes vêm de jsDelivr / Hugging Face**, não do Pages (limite 100 GB/mês de banda e 100 MB por arquivo no git).
+- **Sem dependência para poucas linhas** (ex.: BR Code do Pix ~40 linhas, escrito por nós com teste).
 
 ### Stack
 | Peça | Escolha | Motivo |
 |---|---|---|
-| Gerador do site | **Astro** (saída estática) | Uma página HTML real por ferramenta (bom para SEO: "juntar pdf", "comprimir pdf" têm ~1,6–1,7 mi buscas/mês globais) com header/rodapé compartilhados, sem framework no cliente. |
-| JS das ferramentas | TypeScript puro (sem React) | Menos peso, menos coisa para manter. |
-| CSS | CSS puro com variáveis (tokens abaixo) | Sem Tailwind: o design é próprio, poucas telas-modelo. |
-| Ícones | Lucide (SVG inline, só os usados) | Nada de emoji como ícone. |
-| Testes | Playwright: 1 teste de fumaça por ferramenta com arquivo de exemplo em `tests/fixtures/` | Garante que cada ferramenta gera um arquivo válido. Roda no CI. |
-| Deploy | GitHub Actions oficial do Astro → GitHub Pages | Push na `main` publica sozinho. `base: '/tool4all'` no config. |
+| Gerador do site | **Astro** (saída estática) | Uma página HTML real por ferramenta (SEO) com layout compartilhado, sem framework no cliente. |
+| JS das ferramentas | TypeScript puro | Menos peso. |
+| CSS | CSS puro com variáveis (tokens abaixo) | Design próprio, poucas telas-modelo. |
+| Ícones | Lucide (SVG inline, só os usados) | Nada de emoji como ícone no site. |
+| Testes | Playwright: 1 teste de fumaça por ferramenta com fixture em `tests/fixtures/` + testes unitários das lógicas próprias (Pix, extenso, busca) | Roda no CI. |
+| Deploy | GitHub Actions oficial do Astro → Pages | Push na `main` publica. `base: '/tool4all'`. |
 
 ### Bibliotecas por ferramenta
-| Ferramentas | Biblioteca | Licença | Observação |
+| Ferramentas | Biblioteca / API | Licença | Notas |
 |---|---|---|---|
-| Juntar, separar, organizar, girar, numerar, marca d'água, assinar (visual), texto→PDF, fotos→PDF | **pdf-lib** | MIT | Leve, padrão do mercado. |
-| Miniaturas, PDF→imagem, copiar texto | **pdf.js** (pdfjs-dist) | Apache-2.0 | |
-| Diminuir PDF | **Ghostscript WASM** (perfis `/ebook`, `/screen`) | AGPL-3.0 | Lazy load. Para "caber em X MB": tentar perfis do mais leve ao mais forte até caber. |
-| Colocar/tirar senha, preencher formulário | **qpdf-wasm** ou **mupdf.js** (decidir no início da Fase 2 pelo tamanho) | Apache-2.0 / AGPL-3.0 | pdf-lib não criptografa. |
-| OCR | **tesseract.js** + idioma `por` (self-host do traineddata) | Apache-2.0 | Gera PDF pesquisável (texto invisível por cima). |
-| HEIC→JPG | **heic-to** (libheif) | LGPL | Segue releases do libheif. |
-| Diminuir foto para KB / mudar tamanho / converter | Canvas + `toBlob` (busca binária de qualidade; se não couber, reduz dimensão) | — | Sem biblioteca. |
-| Remover fundo, Foto 3x4 | **@imgly/background-removal** (self-host dos .onnx/.wasm) | AGPL-3.0 | WebGPU quando houver, senão WASM. |
-| Excel↔CSV, PDF→Excel (montagem do .xlsx) | **SheetJS CE** (baixar de cdn.sheetjs.com, não do npm) | Apache-2.0 | Versão do npm está desatualizada. |
-| Word/Excel/PPT→PDF | **LibreOffice WASM** (`@bentopdf/libreoffice-wasm` ou `@matbee/libreoffice-converter`) | MPL-2.0 | Pesado (~dezenas a centenas de MB). Precisa `SharedArrayBuffer` → **coi-serviceworker** só nessas páginas. Arquivos > 100 MB não cabem no git → servir via jsDelivr. **Fazer spike antes.** |
-| PDF→Word | **PyMuPDF WASM** (pymupdf + pdf2docx em Pyodide) — plano B: texto + parágrafos via pdf.js gerando DOCX simples | AGPL-3.0 | Spike na Fase 3. |
-| Vídeo/áudio (Fase 4) | ffmpeg.wasm (+ coi-serviceworker) | LGPL | |
+| PDF básico (juntar, separar, organizar, numerar, marca d'água, assinar, fotos→PDF, texto→PDF, currículo, recibo) | **pdf-lib** | MIT | |
+| Miniaturas, PDF→imagem, copiar texto, preencher formulário (render) | **pdf.js** | Apache-2.0 | |
+| Diminuir PDF | **Ghostscript WASM** | AGPL-3.0 | Perfis `/ebook`→`/screen` até caber no alvo. |
+| Senha PDF | **qpdf-wasm** ou **mupdf.js** (decidir pelo tamanho no início da Fase 2) | Apache-2.0 / AGPL-3.0 | pdf-lib não criptografa. |
+| OCR | **tesseract.js** + `por` | Apache-2.0 | PDF pesquisável com camada de texto invisível. |
+| HEIC | **heic-to** (libheif) | LGPL | |
+| Fotos básicas (KB, tamanho, converter, cortar, girar, marca d'água, borrar, colagem, tirar EXIF) | Canvas + `toBlob` / `createImageBitmap` | — | Recodificar pelo canvas já remove EXIF. KB-alvo: busca binária de qualidade, depois reduz dimensão. |
+| Remover fundo, foto 3x4 | **@imgly/background-removal** | AGPL-3.0 | WebGPU → WASM. |
+| Melhorar foto | **onnxruntime-web** + Real-ESRGAN `RealESR_General_x4` (~5 MB) e opção x4plus (~36 MB fp16) | MIT / BSD-3 | Processar em blocos (tiles) para não estourar memória. |
+| Áudio: converter, cortar, juntar, toque, volume, WhatsApp→MP3 | Web Audio API (`decodeAudioData`) + **mediabunny** (+ extensão de encoder MP3) | MPL-2.0 (verificar extensão MP3) | Opus/OGG do WhatsApp decodifica nativamente no Chrome/Firefox; no Safari testar, fallback ffmpeg.wasm. |
+| Gravar voz / gravar tela | `MediaRecorder` + `getUserMedia` / `getDisplayMedia` | — | Sem biblioteca. Tela só desktop. |
+| Limpar ruído | **RNNoise WASM** (`@sapphi-red/web-noise-suppressor` ou jitsi) via `OfflineAudioContext` | Apache-2.0 | ~100–500 KB, leve. |
+| Vídeo (cortar, converter, comprimir para alvo em MB, tirar áudio, tirar som, girar) | **mediabunny** (WebCodecs) | MPL-2.0 | Aceleração por hardware. Fallback **ffmpeg.wasm** (+ coi-serviceworker) quando o navegador não decodifica o formato. |
+| Vídeo para GIF | mediabunny (extrair quadros) + **gifenc** | MIT | |
+| Transcrever / legenda SRT | **transformers.js** + Whisper multilíngue (`base` ~200 MB; `tiny` como opção leve) | Apache-2.0 / MIT | WebGPU quando houver; WASM senão. Forçar `language: 'portuguese'`. |
+| Texto em voz | **piper-tts-web** + vozes pt-BR (ex.: `faber`) | MIT (conferir licença de cada voz) | Roda só com WASM/CPU, funciona até no Safari. |
+| Separar voz da música | **demucs-onnx** `htdemucs_ft_vocals` fp16 (~166 MB) | MIT | Só desktop recomendado. |
+| QR code (criar) | **qrcode** (ou `uqr`) | MIT | Sempre QR **estático**: o conteúdo vai direto no código, nunca por link nosso. Logo no centro com correção de erro H. |
+| QR / código de barras (ler) | `BarcodeDetector` nativo → fallback **zxing-wasm** | MIT / Apache-2.0 | |
+| Código de barras (criar) | **JsBarcode** | MIT | |
+| Pix | Código próprio (EMV TLV + CRC16-CCITT) | — | Teste com o exemplo oficial do Manual do BR Code do BACEN (o CRC inclui o "6304"). |
+| ZIP criar/abrir | **fflate** | MIT | |
+| RAR / 7z abrir | **libarchive.js** | MIT (libarchive BSD) | Worker; senha suportada. |
+| Excel↔CSV, PDF→Excel | **SheetJS CE** (cdn.sheetjs.com) | Apache-2.0 | |
+| Word/Excel/PPT→PDF | **LibreOffice WASM** (`@bentopdf/libreoffice-wasm` / `@matbee/libreoffice-converter`) + coi-serviceworker | MPL-2.0 | **Spike obrigatório.** |
+| PDF→Word | **PyMuPDF WASM** — plano B: texto+parágrafos via pdf.js gerando DOCX simples | AGPL-3.0 | Spike na Fase 3. |
+| Recibo (valor por extenso) | Código próprio | — | Teste com valores de borda (0,01; 1.000.000,00; 21; 101). |
 
-Por que **não** fazer fork do BentoPDF (projeto aberto com 100+ ferramentas de PDF no navegador): só cobre PDF (faltam foto 3x4, KB para concurso, remover fundo), a interface é genérica e em inglês, e é grande demais para alguém iniciante manter. Mas ele **prova que tudo isso roda em site estático** e serviu de referência para a escolha das bibliotecas acima.
+Referências que provam viabilidade estática: BentoPDF (100+ ferramentas de PDF no navegador, AGPL), Free AI Video Upscaler (WebGPU+WebCodecs, 250 mil usuários/mês sem servidor), whisper-web (transformers.js), demucs-onnx (separação de voz no navegador). **Não** vamos fazer fork de nenhum: só PDF, interface genérica em inglês, grandes demais para manter.
 
 ### Estrutura de pastas
 ```
@@ -152,90 +212,96 @@ tool4all/
 ├── PLANO.md
 ├── astro.config.mjs          # site + base '/tool4all'
 ├── public/
-│   ├── engines/              # wasm/modelos self-hosted (< 100 MB cada)
-│   └── coi-serviceworker.js  # só usado nas páginas de Office/vídeo
+│   └── coi-serviceworker.js  # só nas páginas que precisam (Office, ffmpeg fallback)
 ├── src/
-│   ├── data/tools.ts         # lista única de ferramentas: id, nome, categoria, sinônimos de busca, tipos aceitos, peso do motor
+│   ├── data/tools.ts         # FONTE ÚNICA: id, nome, categoria, sinônimos, tipos aceitos (MIME/extensão), peso 🟢🟡🔴, tamanho do motor, fase
 │   ├── layouts/Base.astro    # header (busca, A+), faixa "grátis de verdade", rodapé
-│   ├── components/           # DropZone, Steps, ProgressBar, FileCard, ResultCard, EngineNotice
+│   ├── components/           # DropZone, Steps, ProgressBar, FileCard, ResultCard, EngineNotice, DeviceCheck
 │   ├── pages/
-│   │   ├── index.astro       # home: busca + "solte um arquivo" + categorias
+│   │   ├── index.astro       # busca + "solte um arquivo" + mais usadas + categorias
+│   │   ├── categoria/[cat].astro
 │   │   ├── privacidade.astro
-│   │   └── [tool].astro      # página gerada para cada item de tools.ts
-│   ├── tools/<id>.ts         # lógica de cada ferramenta (roda em worker)
+│   │   └── [tool].astro      # gerada para cada item de tools.ts
+│   ├── tools/<id>.ts         # lógica de cada ferramenta (em worker)
+│   ├── lib/                  # código próprio pequeno: pix.ts, extenso.ts, search.ts (+ testes)
 │   └── styles/tokens.css
 └── tests/
-    ├── fixtures/             # PDFs, fotos, docx de exemplo
+    ├── fixtures/             # PDF, JPG, HEIC, OGG do WhatsApp, MP4 curto, RAR, DOCX…
     └── tools.spec.ts
 ```
-`tools.ts` é a **fonte única**: home, busca, "solte um arquivo" e as páginas saem dela. Ferramenta nova = 1 entrada em `tools.ts` + 1 arquivo em `src/tools/` + 1 teste.
+Ferramenta nova = 1 entrada em `tools.ts` + 1 arquivo em `src/tools/` + 1 teste. Ferramentas de "criar" (QR, Pix, currículo, recibo, gravadores) não recebem arquivo: `tools.ts` marca `input: 'form' | 'record'` e a página-modelo mostra formulário/gravador no passo ①.
 
 ### Contrato de cada ferramenta
 ```ts
 // src/tools/<id>.ts
-export async function run(files: File[], options: Record<string, unknown>,
-  onProgress: (fraction: number, label: string) => void): Promise<{ name: string; blob: Blob }[]>
+export async function run(
+  input: File[] | Record<string, unknown>,
+  options: Record<string, unknown>,
+  onProgress: (fraction: number, label: string) => void,
+): Promise<{ name: string; blob: Blob }[]>
 ```
-A página-modelo cuida de escolher arquivo, mostrar passos, progresso, erro e download. A ferramenta só transforma arquivos.
+A página-modelo cuida de entrada, passos, aviso de motor, checagem do aparelho, progresso, erro e download.
+
+### Busca e "solte um arquivo"
+- Busca: normaliza (minúsculas, sem acento) e compara com `nome + sinônimos` de `tools.ts`. Sinônimos populares obrigatórios: "zap", "whats", "boleto", "concurso", "3x4", "gov", "karaokê", "legenda", "rar", "pix"… Sem biblioteca de busca (62 itens).
+- Solte um arquivo: decide pela extensão + MIME e lista as ferramentas que aceitam aquele tipo, ordenadas pela fase/popularidade.
 
 ### Design system (tokens)
-Gerei uma sugestão com a skill de UI/UX; ela propôs "neumorfismo" com fundo escuro — **rejeitei**, porque tem risco alto de contraste ruim, péssimo para idosos. Direção própria:
+A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contraste ruim, risco alto para idosos). Direção própria, contraste conferido (todos ≥ 4,5:1):
 
 ```css
 :root {
-  /* papel e tinta */
   --bg: #FBF8F3;          /* papel */
   --surface: #FFFFFF;
-  --ink: #1F2328;         /* texto principal, contraste > 14:1 */
-  --ink-soft: #4B5563;    /* texto secundário, > 7:1 no papel */
+  --ink: #1F2328;         /* 14,9:1 no papel */
+  --ink-soft: #4B5563;    /* 7,1:1 no papel */
   --line: #E7E1D6;
-  /* marca */
-  --primary: #0B6E4F;     /* verde-escuro; texto branco por cima = AA */
+  --primary: #0B6E4F;     /* branco por cima = 6,3:1 */
   --primary-hover: #095C42;
   --on-primary: #FFFFFF;
-  --highlight: #FFD84D;   /* marca-texto (fundo de destaque, nunca texto) */
+  --highlight: #FFD84D;   /* marca-texto, só fundo (tinta por cima = 11,4:1) */
   --danger: #B42318;
   --success: #067647;
-  /* cores por tipo de arquivo (sempre com rótulo escrito) */
-  --t-pdf: #C8102E; --t-word: #1D5FBF; --t-excel: #157A3C;
-  --t-ppt: #C2410C; --t-image: #7C3AED; --t-text: #4B5563;
-  /* tipografia */
+  /* tipos de arquivo — sempre com rótulo escrito; branco por cima ≥ 5,1:1 */
+  --t-pdf: #C8102E; --t-word: #1D5FBF; --t-excel: #157A3C; --t-ppt: #C2410C;
+  --t-image: #7C3AED; --t-audio: #0E7490; --t-video: #BE185D;
+  --t-code: #374151;      /* QR, Pix, código de barras */
+  --t-doc: #92400E;       /* currículo, recibo, ZIP */
+  --t-ai: #4338CA;        /* selo "usa IA no aparelho" */
   --font-head: "Bricolage Grotesque", system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --text-base: 1.125rem;  /* 18px; o botão A+ sobe para 21px */
+  --text-base: 1.125rem;  /* 18px; A+ sobe para 21px */
   --leading: 1.6;
-  /* forma */
   --radius: 14px;
-  --tap: 48px;            /* alvo mínimo de toque */
+  --tap: 48px;
   --shadow-paper: 0 1px 0 #E7E1D6, 0 8px 24px -12px rgb(31 35 40 / .18);
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg:#16181B; --surface:#1F2226; --ink:#F2EFE9; --ink-soft:#B8BCC4; --line:#2E3238; --primary:#3DBE8B; --on-primary:#0B1F17; }
 }
 ```
-- Fontes **self-hosted** (woff2, subset latin + acentos), não Google Fonts (privacidade e LGPD).
-- Motivo visual: cartão de ferramenta = folha com canto dobrado (CSS `clip-path`), "chips" de formato `PDF → DOCX`, palavra-chave do título com fundo `--highlight`.
-- Movimento: só CSS. Entrada dos cartões com fade+8px (200–300 ms), botão com resposta ao toque (150 ms). Tudo desligado em `prefers-reduced-motion`. Sem GSAP.
+- Fontes self-hosted (woff2, subset latin + acentos), não Google Fonts.
+- Cartão de ferramenta = folha com canto dobrado (`clip-path`), chips `ÁUDIO → MP3`, selo de peso (🟢🟡🔴 viram ícones SVG + texto "leve/médio/pesado").
+- Movimento só em CSS (200–300 ms), desligado em `prefers-reduced-motion`. Sem GSAP.
 
 ### Regras de UX e acessibilidade (obrigatórias)
-- WCAG 2.2 AA. Contraste ≥ 4,5:1. Foco sempre visível. Tudo funciona só com teclado.
-- **Reordenar (páginas/arquivos) nunca só por arrastar:** botões "↑ subir / ↓ descer" ao lado (WCAG 2.5.7).
-- Botão de escolher arquivo **e** área de soltar (no celular arrastar quase não existe).
-- Rótulos sempre visíveis (nada de placeholder como rótulo). Erro em português claro, perto do campo, dizendo o que fazer.
-- Progresso com texto, não só barra. `aria-live` para anunciar "Pronto! Seu arquivo está pronto para baixar."
-- Nome do arquivo final legível: `contrato_junto.pdf`, `foto_100kb.jpg`.
-- Avisar arquivo grande (> 100 MB ou > 300 páginas) em celular.
-- Testar em 375, 768, 1024, 1440 px. Sem rolagem lateral. Zoom nunca bloqueado.
+- WCAG 2.2 AA. Contraste ≥ 4,5:1. Foco visível. Tudo por teclado.
+- Reordenar (páginas, arquivos, fotos da colagem) **nunca só por arrastar**: botões "subir/descer" (WCAG 2.5.7).
+- Botão de escolher arquivo **e** área de soltar. Cortar áudio/vídeo: além da régua arrastável, campos de início/fim digitáveis.
+- Rótulos sempre visíveis; erro em português claro, perto do campo, dizendo o que fazer.
+- Progresso com texto e `aria-live` ("Pronto! Seu arquivo está pronto para baixar.").
+- Nome de saída legível: `audio_whatsapp.mp3`, `video_16mb.mp4`, `foto_100kb.jpg`.
+- Gravadores: pedir permissão só ao clicar, explicar antes por que o navegador vai perguntar.
+- Testar em 375/768/1024/1440 px. Zoom nunca bloqueado.
 
-### SEO (para as pessoas acharem)
-- Uma página por ferramenta com título no jeito que o brasileiro busca: "Juntar PDF grátis e sem limite", "Comprimir PDF para 30 MB (gov.br)", "Diminuir foto para 100 KB para concurso", "Tirar senha de PDF de boleto".
-- Cada página: H1 claro, "como usar" em 3 passos, 3–5 perguntas frequentes (dados estruturados FAQ), links para ferramentas relacionadas.
-- `sitemap.xml`, `robots.txt`, Open Graph com imagem por categoria, `lang="pt-BR"`.
+### SEO
+- Uma página por ferramenta com o jeito que o brasileiro busca: "Converter áudio do WhatsApp para MP3", "Gerador de QR code grátis que não expira", "Fazer currículo grátis e baixar PDF sem pagar", "Diminuir vídeo para enviar no WhatsApp", "Transcrever áudio em texto grátis sem limite", "Juntar PDF grátis e sem limite".
+- Cada página: H1 claro, "como usar" em 3 passos, 3–5 perguntas frequentes (dados estruturados FAQ), ferramentas relacionadas.
+- `sitemap.xml`, `robots.txt`, Open Graph por categoria, `lang="pt-BR"`.
 
-### Critério de pronto de cada fase
-- **Fase 0:** site publicado pelo Actions; home com busca e "solte um arquivo" funcionando sobre `tools.ts` (ferramentas aparecem como "em breve"); Lighthouse ≥ 95 em acessibilidade e desempenho; página de privacidade.
-- **Fases 1–4:** cada ferramenta com teste Playwright passando (gera arquivo válido a partir do fixture) e verificação manual no celular. Nenhuma requisição de rede com dados do usuário (conferir na aba Network).
-- **Spike da Fase 3 (antes de construir):** DOCX de 5 páginas com tabela e imagem → PDF no Chrome Android e no Safari iPhone, pelo GitHub Pages, com coi-serviceworker. Medir tamanho baixado e tempo. Se > 60 s ou falhar no iPhone → plano B.
-
-### O que fica de fora de propósito
-Contas de usuário, nuvem, histórico, IA de "conversar com PDF", assinatura com certificado digital ICP-Brasil, tradução de documentos, API para desenvolvedores, outros idiomas além de pt-BR. Tudo isso exige servidor ou foge do objetivo.
+### Critério de pronto
+- **Fase 0:** publicado pelo Actions; home com busca, "solte um arquivo" e categorias funcionando sobre `tools.ts` (ferramentas ainda "em breve"); Lighthouse ≥ 95 em acessibilidade e desempenho; privacidade.
+- **Cada ferramenta:** teste Playwright gerando arquivo válido a partir do fixture; teste manual no Chrome Android e Safari iPhone; aba Network sem nenhum envio de dado do usuário.
+- **Pix:** teste unitário reproduzindo o exemplo oficial do BACEN; QR lido por app de banco real antes de publicar.
+- **Spike Office (início da Fase 3):** DOCX de 5 páginas com tabela e imagem → PDF no Android e iPhone pelo Pages. > 60 s ou falha no iPhone → plano B.
+- **Spike IA (início da Fase 4):** Whisper `base` transcrevendo 1 min de áudio do WhatsApp em pt-BR em notebook comum e celular intermediário; medir tempo e memória para decidir modelo padrão.
