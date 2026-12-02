@@ -55,6 +55,7 @@ const extra: Field[] = borrar ? [
 
 <script>
   import { abrir } from '../lib/imagem-comum';
+  import { pegar } from '../lib/levar-arquivo';
   const mods = import.meta.glob('../tools/{cortar,borrar}-foto.ts');
 
   const root = document.querySelector<HTMLElement>('[data-area]')!;
@@ -129,6 +130,7 @@ const extra: Field[] = borrar ? [
   }
   const borrar = id === 'borrar-foto';
   root.addEventListener('arquivos', (e) => carregar((e as CustomEvent<File[]>).detail[0]));
+  pegar().then((f) => { if (f.length) carregar(f[0]); }); // foto solta na tela inicial
 
   iniciar.addEventListener('click', async () => {
     erro.textContent = '';
