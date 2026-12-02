@@ -380,3 +380,5 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Arquivo solto na tela inicial ainda não é levado para a ferramenta escolhida (a pessoa escolhe de novo) | Nenhuma ferramenta pronta na Fase 0; levar o arquivo junto (guardado só no aparelho) entra na Fase 1. |
 | 02/12/2026 | Faixa "Grátis de verdade…" no topo de toda página, sem ficar presa na tela | Presa ocuparia espaço demais no celular. |
 | 02/12/2026 | Fase 0 medida no Lighthouse (local): desempenho 99–100, acessibilidade 100, boas práticas 100, SEO 100 | Critério de pronto da Fase 0 (≥ 95). |
+| 02/12/2026 | CSP com `form-action 'none'` + teste sem JavaScript | Revisor de qualidade achou: sem JS, Enter num campo mandaria o texto (ex.: chave Pix) no endereço da página. |
+| 02/12/2026 | CI roda em push de qualquer branch; build com `ASTRO_TELEMETRY_DISABLED=1` | Testar antes de chegar à `main`; nenhuma estatística sai nem da máquina de build. |

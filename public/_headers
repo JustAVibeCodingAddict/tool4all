@@ -1,12 +1,13 @@
 # Cabeçalhos do Cloudflare (static assets). Só o coordenador edita.
 # connect-src é a trava de privacidade: o navegador bloqueia envio para qualquer outro endereço.
+# form-action 'none': formulário nunca navega (sem JS, o texto digitado iria no endereço da página).
 # Motores de fora (jsDelivr, Hugging Face) entram aqui na fase em que forem usados.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
   Permissions-Policy: camera=(self), microphone=(self), display-capture=(self), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
 
 # Arquivos com hash no nome: cache de 1 ano.
 /_astro/*

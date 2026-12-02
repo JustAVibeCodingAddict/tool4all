@@ -21,8 +21,8 @@ test('início: busca acha ferramenta pelo jeito popular de escrever', async ({ p
 
 test('início: solte um arquivo mostra o que dá para fazer', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#solte-arquivo').setInputFiles('tests/fixtures/exemplo.pdf');
-  await expect(page.locator('#solte-titulo-res')).toContainText('exemplo.pdf');
+  await page.locator('#solte-arquivo').setInputFiles('tests/fixtures/so-extensao.pdf');
+  await expect(page.locator('#solte-titulo-res')).toContainText('so-extensao.pdf');
   await expect(page.locator('#solte-lista')).toContainText('Juntar PDFs');
   await expect(page.locator('#solte-lista')).toContainText('Diminuir PDF');
   await expect(page.locator('#solte-lista')).not.toContainText('Converter foto');
@@ -100,4 +100,20 @@ test('avisos escondidos ficam escondidos', async ({ page }) => {
   await page.goto('/teste-modelo/');
   await expect(page.locator('[data-aparelho]')).toBeHidden();
   await expect(page.locator('[data-progresso]')).toBeHidden();
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('Enter num campo não leva o texto digitado no endereço', async ({ page }) => {
+    const urls: string[] = [];
+    page.on('request', (r) => urls.push(r.url()));
+    for (const [url, campo] of [['/', '#busca'], ['/teste-modelo/', '#op-caixa']] as const) {
+      await page.goto(url);
+      await page.locator(campo).focus();
+      if (campo === '#busca') await page.locator(campo).fill('minha chave pix 123');
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(300);
+    }
+    expect(urls.filter((u) => u.includes('?'))).toEqual([]);
+  });
 });
