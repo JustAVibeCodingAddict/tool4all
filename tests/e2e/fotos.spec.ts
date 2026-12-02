@@ -40,12 +40,12 @@ async function ajustar(page: Page, ajustes: Record<string, string>) {
 }
 
 /** Página-modelo: escolhe arquivos, ajusta, aperta o botão e devolve o que foi gerado. */
-async function rodar(page: Page, id: string, arquivos: string[], ajustes: Record<string, string> = {}) {
+async function rodar(page: Page, id: string, arquivos: string[], ajustes: Record<string, string> = {}, espera = 60_000) {
   await page.goto(`/${id}/`);
   await page.locator('#entrada').setInputFiles(arquivos);
   await ajustar(page, ajustes);
   await page.locator('[data-iniciar]').click();
-  await expect(page.locator('[data-pronto]')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('[data-pronto]')).toBeVisible({ timeout: espera });
   const links = page.locator('[data-saidas] a');
   return Promise.all((await links.all()).map((l) => ler(page, l)));
 }
@@ -245,4 +245,67 @@ test('foto solta na tela inicial chega em cortar-foto e borrar-foto', async ({ p
     await expect(page.locator('[data-nome]')).toHaveText('foto.webp');
     await expect(page.locator('[data-medidas]')).toHaveText('400×300');
   }
+});
+
+// ---- Fase 2: foto 3x4 ----
+test('foto-3x4: 3x4 de 354×472, fundo branco, folha 10x15 com 8 cópias e A4 em PDF com 30', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/foto-3x4/');
+  await page.locator('#entrada').setInputFiles(F('figura-fundo-liso.jpg'));
+  await expect(page.locator('[data-editor]')).toBeVisible();
+  // A área é sempre 3x4: mexer na largura muda a altura.
+  await page.locator('[name=largura]').fill('300'); await page.keyboard.press('Tab');
+  await expect(page.locator('[name=altura]')).toHaveValue('400');
+  await page.locator('[name=x]').fill('90'); await page.locator('[name=y]').fill('80'); await page.keyboard.press('Tab');
+  await page.locator('[data-mover=aproximar]').click();
+  expect(Number(await page.locator('[name=largura]').inputValue())).toBeLessThan(300);
+  await page.locator('[name=largura]').fill('300'); await page.locator('[name=x]').fill('90'); await page.locator('[name=y]').fill('80'); await page.keyboard.press('Tab');
+  await page.locator('[data-iniciar]').click();
+  await expect(page.locator('[data-pronto]')).toBeVisible({ timeout: 200_000 });
+  const links = page.locator('[data-saidas] a');
+  const [foto, f10, a4] = await Promise.all((await links.all()).map((l) => ler(page, l)));
+  expect(foto.name).toBe('figura-fundo-liso_3x4.jpg');
+  expect(medidas(foto.buf)).toEqual({ tipo: 'jpg', w: 354, h: 472 });
+  expect(foto.buf.length).toBeLessThan(500_000);
+  const cantos = await cores(page, foto.buf, [[3, 3], [350, 3], [177, 236]]);
+  expect(cantos[0].every((v) => v > 245) && cantos[1].every((v) => v > 245)).toBe(true); // fundo branco
+  expect(cantos[2].every((v) => v > 245)).toBe(false); // a pessoa continua lá
+  expect(f10.name).toBe('figura-fundo-liso_folha_10x15_8_copias.jpg');
+  expect(medidas(f10.buf)).toEqual({ tipo: 'jpg', w: 1772, h: 1181 });
+  // 4 colunas x 2 linhas: o centro de cada foto não é branco e o meio do vão entre elas é branco.
+  const px = 300 / 2.54, x0 = (15 - (4 * 3 + 3 * 0.4)) / 2, y0 = (10 - (2 * 4 + 0.4)) / 2;
+  const centros: number[][] = [], vaos: number[][] = [];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) centros.push([Math.round((x0 + i * 3.4 + 1.5) * px), Math.round((y0 + j * 4.4 + 2) * px)]);
+  for (let i = 0; i < 3; i++) vaos.push([Math.round((x0 + i * 3.4 + 3.2) * px), Math.round((y0 + 2) * px)]);
+  for (const c of await cores(page, f10.buf, centros)) expect(c.every((v) => v > 245)).toBe(false);
+  for (const c of await cores(page, f10.buf, vaos)) expect(c.every((v) => v > 245)).toBe(true);
+  expect(a4.name).toBe('figura-fundo-liso_folha_A4_30_copias.pdf');
+  expect(a4.buf.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(a4.buf.length).toBeGreaterThan(50_000); // uma página com a folha dentro
+});
+
+// ---- Fase 2: remover fundo (modelo grande: tempo folgado) ----
+test('remover-fundo: PNG transparente no canto, opaco no centro, mesma resolução; depois fundo branco em JPG', async ({ page }) => {
+  test.setTimeout(240_000);
+  const inicio = Date.now();
+  const [a] = await rodar(page, 'remover-fundo', [F('figura-fundo-liso.jpg')], {}, 200_000);
+  console.log(`remover-fundo (1ª vez, com download do motor): ${Math.round((Date.now() - inicio) / 1000)} s`);
+  expect(a.name).toBe('figura-fundo-liso_sem_fundo.png');
+  expect(medidas(a.buf)).toEqual({ tipo: 'png', w: 480, h: 640 });
+  const alfa = await page.evaluate(async (b64) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    const c = new OffscreenCanvas(bmp.width, bmp.height), x = c.getContext('2d')!;
+    x.drawImage(bmp, 0, 0);
+    return [[5, 5], [475, 5], [240, 190], [240, 450]].map(([px, py]) => x.getImageData(px, py, 1, 1).data[3]);
+  }, a.buf.toString('base64'));
+  expect(alfa[0]).toBeLessThan(40); expect(alfa[1]).toBeLessThan(40);
+  expect(alfa[2]).toBeGreaterThan(215); expect(alfa[3]).toBeGreaterThan(215);
+
+  const t2 = Date.now();
+  const [b] = await rodar(page, 'remover-fundo', [F('figura-fundo-liso.jpg')], { fundo: 'branco' }, 200_000);
+  console.log(`remover-fundo (motor já guardado): ${Math.round((Date.now() - t2) / 1000)} s`);
+  expect(b.name).toBe('figura-fundo-liso_fundo_branco.jpg');
+  expect(medidas(b.buf)).toEqual({ tipo: 'jpg', w: 480, h: 640 });
+  const [canto] = await cores(page, b.buf, [[5, 5]]);
+  expect(canto.every((v) => v > 245)).toBe(true);
 });

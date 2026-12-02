@@ -1,0 +1,180 @@
+---
+// Foto 3x4: enquadrar (campos e botões; arrastar é só um extra), fundo branco por IA no aparelho e folhas para imprimir.
+import ToolLayout from '../layouts/Tool.astro';
+import DropZone from '../components/DropZone.astro';
+import Fld from '../components/Field.astro';
+import Icon from '../components/Icon.astro';
+import { toolById } from '../data/tools';
+import type { Field } from '../data/tools';
+const num = (id: string, label: string, help?: string): Field => ({ id, label, type: 'number', min: 0, step: 1, help });
+const fundo: Field = { id: 'fundoBranco', label: 'Trocar o fundo por branco (a IA recorta a pessoa)', type: 'checkbox', default: true };
+const botoes = [['aproximar', 'Aproximar'], ['afastar', 'Afastar'], ['esquerda', 'Para a esquerda'], ['direita', 'Para a direita'], ['cima', 'Para cima'], ['baixo', 'Para baixo']];
+---
+<ToolLayout tool={toolById('foto-3x4')!}>
+  <div class="area" data-area>
+    <ol class="passos">
+      <li class="passo">
+        <h2><span class="num" aria-hidden="true">1</span> Escolha a foto</h2>
+        <p class="soft">Uma foto de frente, com o rosto inteiro, a cabeça reta e boa luz.</p>
+        <DropZone id="entrada" accept="image/*,.heic,.heif" title="Solte a foto aqui" hint="Seu arquivo fica no seu aparelho. Nada é enviado." />
+        <p class="nome" data-nome></p>
+      </li>
+      <li class="passo" data-editor hidden>
+        <h2><span class="num" aria-hidden="true">2</span> Enquadre o rosto</h2>
+        <p class="soft">A área clara é a que vira a foto 3x4. Use os botões ou os campos (medidas em pixels da foto: <span data-medidas></span>). No computador, também dá para arrastar o mouse sobre a foto.</p>
+        <div class="moldura" data-moldura><canvas data-previa role="img" aria-label="Prévia da foto com a área 3x4 marcada"></canvas><div class="sel" data-sel aria-hidden="true"></div></div>
+        <div class="botoes">{botoes.map(([k, t]) => <button class="btn secondary" type="button" data-mover={k}>{t}</button>)}</div>
+        <form class="campos" data-campos>
+          <div class="grade">
+            <Fld f={num('x', 'Distância da esquerda')} /><Fld f={num('y', 'Distância do topo')} />
+            <Fld f={num('largura', 'Largura da área', 'A altura é calculada para manter 3x4.')} /><Fld f={num('altura', 'Altura da área')} />
+          </div>
+          <Fld f={fundo} />
+        </form>
+      </li>
+      <li class="passo">
+        <h2><span class="num" aria-hidden="true">3</span> Faça e baixe</h2>
+        <p class="aviso"><Icon name="Info" size={22} /> <span>Cada órgão (RG, CNH, passaporte, concurso) tem regras próprias de fundo, expressão e tamanho. Confira as regras de onde vai usar a foto antes de imprimir.</span></p>
+        <p class="aviso"><Icon name="HardDriveDownload" size={22} /> <span>Para trocar o fundo, na primeira vez o aparelho baixa um “motor” de cerca de <strong>57 MB</strong>; depois ele fica guardado. No plano de dados do celular, prefira o Wi-Fi.</span></p>
+        <p class="aviso" data-aparelho hidden><Icon name="Info" size={22} /> <span>Este aparelho tem pouca memória. A ferramenta pode ficar lenta ou não abrir; se acontecer, desmarque a troca de fundo ou use um computador.</span></p>
+        <button class="btn" type="button" data-iniciar>Fazer foto 3x4 <Icon name="ArrowRight" size={22} /></button>
+        <p class="erro error-msg" role="alert" data-erro></p>
+        <progress max="1" value="0" data-barra hidden aria-labelledby="rotulo-3x4"></progress>
+        <p class="rotulo" id="rotulo-3x4" aria-live="polite" data-rotulo></p>
+        <div class="pronto" data-pronto hidden>
+          <p class="ok" tabindex="-1" data-ok><Icon name="Check" size={24} /> Pronto! Confira a foto antes de baixar.</p>
+          <div class="previas"><img data-prev-foto alt="Foto 3x4 pronta" /><img data-prev-folha alt="Folha 10x15 com as cópias da foto 3x4" /></div>
+          <ul class="saidas" data-saidas></ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</ToolLayout>
+
+<script>
+  import { abrir } from '../lib/imagem-comum';
+  import { pegar } from '../lib/levar-arquivo';
+
+  const root = document.querySelector<HTMLElement>('[data-area]')!;
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const campo = (n: string) => root.querySelector<HTMLInputElement>(`[name=${n}]`)!;
+  const erro = $('[data-erro]'), rotulo = $('[data-rotulo]'), editor = $('[data-editor]'), pronto = $('[data-pronto]');
+  const moldura = $('[data-moldura]'), sel = $('[data-sel]'), previa = $<HTMLCanvasElement>('[data-previa]');
+  const iniciar = $<HTMLButtonElement>('[data-iniciar]'), barra = $<HTMLProgressElement>('[data-barra]');
+  let file: File | null = null, W = 0, H = 0;
+  const urls: string[] = [];
+  if (((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 4) $('[data-aparelho]').hidden = false;
+  const R = { x: 0, y: 0, w: 0, h: 0 };
+
+  // A área é sempre 3x4: mexer na largura ou na altura muda a outra.
+  function setRect(x: number, y: number, w: number, por: 'w' | 'h' = 'w', h = 0) {
+    if (por === 'h') w = h * 0.75;
+    w = Math.max(30, Math.min(w, W, H * 0.75));
+    h = Math.round(w / 0.75); w = Math.round(h * 0.75);
+    x = Math.min(W - w, Math.max(0, Math.round(x))); y = Math.min(H - h, Math.max(0, Math.round(y)));
+    Object.assign(R, { x, y, w, h });
+    campo('x').value = String(x); campo('y').value = String(y); campo('largura').value = String(w); campo('altura').value = String(h);
+    Object.assign(sel.style, { left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, width: `${(w / W) * 100}%`, height: `${(h / H) * 100}%` });
+  }
+  const ler = (n: string) => +campo(n).value;
+  for (const n of ['x', 'y', 'largura']) campo(n).addEventListener('change', () => setRect(ler('x'), ler('y'), ler('largura')));
+  campo('altura').addEventListener('change', () => setRect(ler('x'), ler('y'), 0, 'h', ler('altura')));
+  root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); iniciar.click(); });
+  root.querySelectorAll<HTMLButtonElement>('[data-mover]').forEach((b) => b.addEventListener('click', () => {
+    const passo = Math.max(1, Math.round(R.w * 0.05)), k = b.dataset.mover;
+    const cx = R.x + R.w / 2, cy = R.y + R.h / 2;
+    if (k === 'aproximar' || k === 'afastar') { const w = R.w * (k === 'aproximar' ? 0.93 : 1.07); setRect(cx - w / 2, cy - w / 0.75 / 2, w); }
+    else setRect(R.x + (k === 'direita' ? passo : k === 'esquerda' ? -passo : 0), R.y + (k === 'baixo' ? passo : k === 'cima' ? -passo : 0), R.w);
+  }));
+
+  // Arrastar com mouse ou caneta, como extra (no toque, a tela rolaria junto: no celular valem os botões e campos).
+  moldura.addEventListener('pointerdown', (e) => {
+    if (!W || e.pointerType === 'touch') return;
+    const b = moldura.getBoundingClientRect();
+    const pt = (ev: PointerEvent) => ({ x: ((ev.clientX - b.left) / b.width) * W, y: ((ev.clientY - b.top) / b.height) * H });
+    const a = pt(e);
+    moldura.setPointerCapture(e.pointerId);
+    const mexer = (ev: PointerEvent) => { const p = pt(ev); setRect(R.x + p.x - a.x, R.y + p.y - a.y, R.w); a.x = p.x; a.y = p.y; };
+    const soltar = () => { moldura.removeEventListener('pointermove', mexer); moldura.removeEventListener('pointerup', soltar); };
+    moldura.addEventListener('pointermove', mexer); moldura.addEventListener('pointerup', soltar);
+  });
+
+  async function carregar(f: File) {
+    erro.textContent = ''; pronto.hidden = true; file = null; editor.hidden = true;
+    rotulo.textContent = 'Abrindo a foto…';
+    try {
+      const bmp = await abrir(f);
+      W = bmp.width; H = bmp.height;
+      const k = Math.min(1, 900 / W);
+      previa.width = Math.round(W * k); previa.height = Math.round(H * k);
+      previa.getContext('2d')!.drawImage(bmp, 0, 0, previa.width, previa.height);
+      bmp.close();
+      file = f;
+      $('[data-nome]').textContent = f.name;
+      $('[data-medidas]').textContent = `${W}×${H}`;
+      editor.hidden = false;
+      const w = Math.min(W, H * 0.75) * 0.7; // começa no meio da foto, com folga
+      setRect((W - w) / 2, (H - w / 0.75) / 2, w);
+    } catch (e) { erro.textContent = e instanceof Error ? e.message : 'Não consegui abrir a foto.'; }
+    rotulo.textContent = '';
+  }
+  root.addEventListener('arquivos', (e) => carregar((e as CustomEvent<File[]>).detail[0]));
+  pegar().then((f) => { if (f.length) carregar(f[0]); });
+
+  type Saida = { name: string; blob: Blob };
+  const rodar = (input: File[], options: Record<string, unknown>) => new Promise<Saida[]>((ok, falha) => {
+    const w = new Worker(new URL('../workers/runner.ts', import.meta.url), { type: 'module' });
+    w.onmessage = ({ data }) => {
+      if (data.type === 'progress') { barra.value = data.fraction; rotulo.textContent = data.label; }
+      else { w.terminate(); data.type === 'done' ? ok(data.out) : falha(new Error(data.message)); }
+    };
+    w.onerror = (e) => { w.terminate(); falha(new Error(e.message || 'O processamento parou.')); };
+    w.postMessage({ id: 'foto-3x4', input, options });
+  });
+  const kb = (n: number) => `${Math.max(1, Math.round(n / 1024)).toLocaleString('pt-BR')} KB`;
+
+  iniciar.addEventListener('click', async () => {
+    erro.textContent = '';
+    if (!file) { erro.textContent = 'Escolha uma foto primeiro (passo 1).'; return; }
+    iniciar.disabled = true; pronto.hidden = true; barra.hidden = false; barra.value = 0;
+    try {
+      const out = await rodar([file], { ...R, largura: R.w, altura: R.h, fundoBranco: campo('fundoBranco').checked });
+      urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+      const links = out.map((o) => {
+        const u = URL.createObjectURL(o.blob); urls.push(u);
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.className = 'btn'; a.href = u; a.download = o.name; a.textContent = `Baixar ${o.name} (${kb(o.blob.size)})`;
+        li.append(a); return li;
+      });
+      $<HTMLImageElement>('[data-prev-foto]').src = urls[0];
+      $<HTMLImageElement>('[data-prev-folha]').src = urls[1];
+      $('[data-saidas]').replaceChildren(...links);
+      pronto.hidden = false; $('[data-ok]').focus();
+    } catch (e) { erro.textContent = (e instanceof Error && e.message) || 'Algo deu errado. Tente de novo; se continuar, tente com outra foto.'; }
+    rotulo.textContent = ''; barra.hidden = true; iniciar.disabled = false;
+  });
+</script>
+
+<style>
+  .passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+  .passo { background: var(--surface); border-radius: var(--radius); padding: clamp(1rem, .8rem + 1vw, 1.6rem); box-shadow: var(--shadow-paper); }
+  .passo[hidden] { display: none; }
+  .passo h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.35em; }
+  .num { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--highlight); color: var(--on-highlight); font-size: .9em; flex: none; }
+  .nome { overflow-wrap: anywhere; font-weight: 700; }
+  .moldura { position: relative; display: block; width: fit-content; max-width: 100%; margin: 1rem 0; overflow: hidden; border: 1px solid var(--line); cursor: crosshair; user-select: none; }
+  .moldura canvas { display: block; max-width: 100%; height: auto; max-height: 28rem; }
+  .sel { position: absolute; box-sizing: border-box; border: 3px dashed #fff; outline: 2px solid #000; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .45); pointer-events: none; }
+  .botoes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0 1rem; }
+  .aviso { display: flex; gap: .6rem; align-items: flex-start; padding: .75rem 1rem; border-radius: 10px; background: color-mix(in srgb, var(--highlight) 30%, var(--surface)); }
+  .aviso[hidden] { display: none; }
+  .aviso :global(svg) { flex: none; margin-top: .2rem; }
+  .erro:empty, .rotulo:empty { display: none; }
+  progress { width: 100%; height: 1rem; margin: .5rem 0; }
+  .ok { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--success); font-size: 1.1em; }
+  .previas { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  .previas img { max-width: min(100%, 18rem); max-height: 18rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .saidas { list-style: none; padding: 0; display: grid; gap: .75rem; }
+  .saidas :global(a) { overflow-wrap: anywhere; text-align: center; }
+</style>
