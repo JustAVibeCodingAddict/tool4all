@@ -1,6 +1,6 @@
 # Arquivo Livre — Plano do projeto (repositório `tool4all`)
 
-> Status: **Fase 1 no ar** (38 ferramentas) em https://tool4all.pedrolguedes16.workers.dev/ — falta o teste do dono no celular e o Pix lido por app de banco. — site com busca, "solte um arquivo", categorias e as 62 ferramentas marcadas "em breve". Próximo: Fase 1.
+> Status: **Fase 2 no ar** (52 ferramentas) em https://tool4all.pedrolguedes16.workers.dev/ — falta o teste do dono no celular (Fases 1 e 2) e o Pix lido por app de banco. Próximo: Fase 3 (Office), começando pelo spike. — site com busca, "solte um arquivo", categorias e as 62 ferramentas marcadas "em breve". Próximo: Fase 1.
 > Versão 5 — 02/12/2026. Regras do projeto em `CLAUDE.md` e equipe de 7 agentes em `.claude/agents/` (Fable proibido). Versão 4: hospedagem passa a ser o **Cloudflare** (grátis, tráfego ilimitado). Versão 3: regra de **custo zero para o dono**. Versão 2: o site deixa de ser só de PDF e vira uma **central de ferramentas do dia a dia** (documentos, fotos, áudio, vídeo, QR code, arquivos compactados, currículo e mais).
 
 ---
@@ -409,3 +409,4 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Campos da página-modelo com `autocomplete="off"`; build confere o limite de 25 MiB também no `dist` | Senha/CPF/chave Pix não ficam no histórico do navegador; limite do Cloudflare garantido no site inteiro. |
 | 02/12/2026 | `@` nos caminhos de /motores/ gera um redirecionamento 307 no Cloudflare (uma volta a mais por arquivo); fica para depois | Funciona e é grátis; trocar exigiria mexer no código de todos os grupos. |
 | 02/12/2026 | Fase 2 publicada quebrou as 14 ferramentas com motor: o Cloudflare redireciona sem fim caminhos com "@" (o `wrangler dev` local não faz isso, então os testes locais passaram). Site voltado para a Fase 1 na hora (commit de volta na main); pastas de motores passam a ser `<pacote sem @, / vira ->-<versão>`; o build recusa "@" ou "%" em caminho de motor | Regra: publicação quebrada volta na hora. Lição: rodar os testes contra o site publicado é obrigatório a cada fase (já era feito). |
+| 02/12/2026 | Fase 2 republicada com o conserto e conferida no ar: os 8 motores respondem 200 sem redirecionamento; 196 de 197 testes passaram contra o site publicado (abrir-zip no celular falhou 1 vez por lentidão e passou 8 de 8 ao repetir) | Critério de pronto; pendente o teste manual em Android/iPhone. |
