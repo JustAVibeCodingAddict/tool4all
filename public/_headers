@@ -16,6 +16,13 @@
 # Motores copiados por scripts/motores.mjs: a versão está no caminho, então podem ficar 1 ano no cache.
 /motores/*
   Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+
+# LibreOffice WASM (embind) usa new Function(): só os workers dele recebem 'unsafe-eval'. O resto do site continua sem.
+/motores/bentopdf-libreoffice-wasm-2.3.1/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'
 
 # Isolamento (SharedArrayBuffer) só nas páginas que precisam: Office, ffmpeg e a página de teste.
 /teste-isolamento/*
