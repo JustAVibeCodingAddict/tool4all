@@ -28,3 +28,17 @@ for (let i = 0; i < enc.length - 4; i++) {
   if (sig === 0x02014b50) v.setUint16(i + 8, v.getUint16(i + 8, true) | 1, true);
 }
 writeFileSync(d + 'com-senha.zip', enc);
+
+// RAR5 sem compressão ("stored"), montado byte a byte (não há programa que crie RAR aqui).
+import { crc32 } from 'node:zlib';
+const vint = (n) => { const o = []; do { let b = n & 0x7f; n = Math.floor(n / 128); if (n) b |= 0x80; o.push(b); } while (n); return o; };
+const u32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+const bloco = (corpo) => { const h = [...vint(corpo.length), ...corpo]; return [...u32(crc32(Buffer.from(h))), ...h]; };
+const rar = [0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x01, 0x00, ...bloco([...vint(1), ...vint(0), ...vint(0)])];
+for (const [nome, dados] of [['a.txt', Buffer.from('Olá A\n')], ['pasta/b.txt', Buffer.from('Olá B\n')]]) {
+  const n = Buffer.from(nome);
+  rar.push(...bloco([...vint(2), ...vint(2), ...vint(dados.length), ...vint(4), ...vint(dados.length), ...vint(0o100644), ...u32(crc32(dados)), ...vint(0), ...vint(1), ...vint(n.length), ...n]), ...dados);
+}
+rar.push(...bloco([...vint(5), ...vint(0), ...vint(0)]));
+writeFileSync(d + 'exemplo.rar', Buffer.from(rar));
+// exemplo.7z e com-senha.7z (senha "segredo") foram feitos com py7zr (a.txt e pasta/b.txt).

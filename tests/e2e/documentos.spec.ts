@@ -245,3 +245,41 @@ test('curriculo: sem nome mostra erro claro', async ({ page }) => {
   await page.getByRole('button', { name: /Gerar currículo/ }).click();
   await expect(page.getByRole('alert')).toContainText('Digite seu nome');
 });
+
+test.describe('abrir-rar', () => {
+  const abrir = async (page: Page, arquivo: string) => {
+    await page.goto('/abrir-rar/');
+    await page.locator('#entrada').setInputFiles(fx(arquivo));
+    await page.getByRole('button', { name: 'Começar' }).click();
+  };
+
+  test('RAR5: arquivos idênticos, pasta no nome e ZIP com tudo', async ({ page }) => {
+    await abrir(page, 'exemplo.rar');
+    expect((await baixar(page, link(page, 'a.txt'))).toString('utf8')).toBe('Olá A\n');
+    expect((await baixar(page, link(page, 'pasta/b.txt'))).toString('utf8')).toBe('Olá B\n');
+    const z = unzipSync(await baixar(page, link(page, 'exemplo-tudo.zip')));
+    expect(strFromU8(z['pasta/b.txt'])).toBe('Olá B\n');
+  });
+
+  test('7z e TAR.GZ: bytes iguais aos originais', async ({ page }) => {
+    await abrir(page, 'exemplo.7z');
+    expect(await baixar(page, link(page, 'a.txt'))).toEqual(readFileSync(fx('a.txt')));
+    expect(await baixar(page, link(page, 'pasta/b.txt'))).toEqual(readFileSync(fx('b.txt')));
+    await page.getByRole('button', { name: 'Fazer outro' }).click();
+    await page.locator('#entrada').setInputFiles(fx('exemplo.tar.gz'));
+    await page.getByRole('button', { name: 'Começar' }).click();
+    expect(await baixar(page, link(page, 'b.txt'))).toEqual(readFileSync(fx('b.txt')));
+  });
+
+  test('7z com senha: avisa com clareza, sem travar', async ({ page }) => {
+    await abrir(page, 'com-senha.7z');
+    await expect(page.getByRole('alert')).toContainText('tem senha');
+  });
+
+  test('arquivo em partes dá aviso claro', async ({ page }) => {
+    await page.goto('/abrir-rar/');
+    await page.locator('#entrada').setInputFiles({ name: 'foto.part2.rar', mimeType: 'application/octet-stream', buffer: Buffer.from('x') });
+    await page.getByRole('button', { name: 'Começar' }).click();
+    await expect(page.getByRole('alert')).toContainText('partes');
+  });
+});
