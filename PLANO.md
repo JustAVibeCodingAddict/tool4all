@@ -387,3 +387,9 @@ A skill de UI/UX sugeriu "neumorfismo" em fundo escuro — **rejeitado** (contra
 | 02/12/2026 | Fase 0 conferida no ar (https://tool4all.pedrolguedes16.workers.dev/): Worker só com arquivos (sem script), cabeçalhos e `crossOriginIsolated` ok, 22 testes Playwright passando contra o site publicado, Lighthouse 100 nas 4 notas | Critério de pronto da Fase 0 cumprido. |
 | 02/12/2026 | Ambiente de nuvem pessoal `tool4all` criado com acesso só a `tool4all.pedrolguedes16.workers.dev` | Para o coordenador testar cada publicação no site de verdade. |
 | 02/12/2026 | `sitemap.xml` entra na Fase 1 (o endereço agora existe) | Pendência registrada na Fase 0. |
+| 02/12/2026 | Fase 1: bibliotecas pdf-lib, pdfjs-dist, heic-to, fflate, qrcode, jsbarcode, zxing-wasm, mediabunny (+ mp3-encoder), web-noise-suppressor e SheetJS 0.20.3 (de cdn.sheetjs.com, liberado no ambiente do projeto) | Plano, seção Bibliotecas; licenças MIT/Apache/MPL/LGPL, compatíveis com AGPL. |
+| 02/12/2026 | Página-modelo ganhou prévia (imagem, áudio/vídeo, texto com "Copiar"), campo `file`, campos condicionais (`showIf`) e "antes → depois" só no mesmo tipo de arquivo | Pedidos dos construtores; evita páginas próprias para Pix, QR e leitura de QR. |
+| 02/12/2026 | Arquivo solto na tela inicial vai junto para a ferramenta (IndexedDB, apagado ao abrir ou em 10 min); `sitemap.xml` e endereço canônico | Pendências da Fase 0. |
+| 02/12/2026 | Áudio roda na tela principal (`mainThread`) por depender de Web Audio; toque sai em MP3 (M4R explicado no FAQ); gravar tela com câmera entrega a câmera em arquivo separado | Relatório do construtor de áudio. |
+| 02/12/2026 | pdf.js dentro de Worker com `workerPort` explícito; organizar, assinar e preencher PDF com página própria | Relatório do construtor de PDF. |
+| 02/12/2026 | Teste de "sem rolagem lateral e sem erro no console" passa a cobrir todas as ferramentas prontas | Pega problema de celular em qualquer ferramenta nova. |
