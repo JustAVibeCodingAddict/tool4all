@@ -6,6 +6,8 @@ import { cpSync, rmSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const motores = [
+  // libarchive.js: só o worker e o wasm (precisam ficar na mesma pasta)
+  { pkg: 'libarchive.js', from: 'dist', filter: (c) => !/\.(mjs|d\.ts)$/.test(c) && !/dist[\\/](build|libarchive\.js)$/.test(c) },
   // { pkg: 'nome-do-pacote', from: 'pasta/dentro/do/pacote', filter: (caminho) => true },
 ];
 
