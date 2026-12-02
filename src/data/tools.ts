@@ -135,8 +135,22 @@ export const tools: Tool[] = [
     { id: 'direcao', label: 'Como juntar', type: 'select', default: 'horizontal', choices: [{ value: 'horizontal', label: 'Lado a lado' }, { value: 'vertical', label: 'Uma em cima da outra' }] },
     { id: 'espaco', label: 'Espaço entre as fotos (em pixels)', type: 'number', default: 0, min: 0, max: 200, help: 'Use 0 para as fotos ficarem coladas.' },
   ], synonyms: ['colagem', 'montagem', 'foto lado a lado', 'antes e depois', 'unir fotos', 'frente e verso'], faq: [{ q: 'Em que ordem as fotos ficam?', a: 'Na ordem da lista do passo 1. Use os botões Subir e Descer para mudar.' }, { q: 'As fotos têm tamanhos diferentes. E agora?', a: 'Elas são ajustadas para a mesma altura (lado a lado) ou a mesma largura (uma em cima da outra), sem esticar a menor.' }, { q: 'Posso fazer antes e depois?', a: 'Pode. Escolha as duas fotos, deixe "Lado a lado" e baixe a imagem juntada.' }] }),
-  t({ id: 'remover-fundo', name: 'Remover fundo', title: 'Remover fundo da foto grátis, em qualidade total', description: 'Tire o fundo da foto e fique só com a pessoa ou o objeto.', category: 'fotos', kind: 'image', chip: 'FOTO → PNG SEM FUNDO', input: 'file', accept: IMG, weight: 'medio', engineMB: 40, ai: true, phase: 2, synonyms: ['tirar fundo', 'fundo transparente', 'recortar pessoa', 'remove bg', 'fundo branco', 'png'] }),
-  t({ id: 'foto-3x4', name: 'Foto 3x4', title: 'Fazer foto 3x4 grátis com fundo branco para imprimir', description: 'Corte no tamanho 3x4, deixe o fundo branco e monte a folha para imprimir.', category: 'fotos', kind: 'image', chip: 'FOTO → 3x4', input: 'file', accept: IMG, weight: 'medio', engineMB: 40, ai: true, phase: 2, synonyms: ['3x4', '3 por 4', 'foto documento', 'foto para rg', 'foto para cnh', 'foto de documento', '5x7'] }),
+  t({ id: 'remover-fundo', name: 'Remover fundo', title: 'Remover fundo da foto grátis, em qualidade total', description: 'Tire o fundo da foto e fique só com a pessoa ou o objeto.', category: 'fotos', kind: 'image', chip: 'FOTO → PNG SEM FUNDO', input: 'file', accept: IMG, weight: 'medio', engineMB: 57, ai: true, phase: 2, ready: true, synonyms: ['tirar fundo', 'fundo transparente', 'recortar pessoa', 'remove bg', 'fundo branco', 'png'],
+    options: [
+      { id: 'fundo', label: 'Fundo', type: 'select', default: 'transparente', choices: [{ value: 'transparente', label: 'Transparente (PNG)' }, { value: 'branco', label: 'Branco (JPG)' }, { value: 'preto', label: 'Preto (JPG)' }, { value: 'cor', label: 'Outra cor (JPG)' }], help: 'Transparente mantém a qualidade total e serve para colocar a pessoa em outra imagem.' },
+      { id: 'cor', label: 'Cor do fundo', type: 'color', default: '#00a651', showIf: { field: 'fundo', values: ['cor'] } },
+    ],
+    faq: [
+      { q: 'A foto sai do meu aparelho?', a: 'Não. O recorte é feito aqui no seu aparelho, por um modelo que é baixado uma vez e fica guardado. Sua foto nunca é enviada.' },
+      { q: 'A qualidade da foto diminui?', a: 'Não. O arquivo PNG sai com o mesmo tamanho (largura e altura) da foto original.' },
+      { q: 'Por que demora na primeira vez?', a: 'Na primeira vez o aparelho baixa o modelo (cerca de 57 MB). Depois ele já está guardado e o recorte leva só alguns segundos.' },
+    ] }),
+  t({ id: 'foto-3x4', name: 'Foto 3x4', title: 'Fazer foto 3x4 grátis com fundo branco para imprimir', description: 'Corte no tamanho 3x4, deixe o fundo branco e monte a folha para imprimir.', category: 'fotos', kind: 'image', chip: 'FOTO → 3x4', input: 'file', accept: IMG, weight: 'medio', engineMB: 57, ai: true, phase: 2, ready: true, customPage: true, synonyms: ['3x4', '3 por 4', 'foto documento', 'foto para rg', 'foto para cnh', 'foto de documento', '5x7'],
+    faq: [
+      { q: 'Qual é o tamanho da foto 3x4 que sai daqui?', a: 'A foto sai com 354 x 472 pixels, que é 3 x 4 cm em 300 dpi (qualidade de impressão). Há também uma folha 10x15 cm (8 cópias) e uma folha A4 em PDF (30 cópias), com marcas de corte.' },
+      { q: 'Qualquer foto serve para documento?', a: 'Não. RG, CNH, passaporte e concursos têm regras próprias (fundo, expressão, sem óculos escuros ou boné, rosto inteiro). Confira as regras do órgão antes de imprimir.' },
+      { q: 'Como imprimir a folha?', a: 'Baixe a folha, imprima em 100% do tamanho (sem “ajustar à página”) em papel fotográfico 10x15 ou em A4, e corte nas marcas.' },
+    ] }),
   t({ id: 'melhorar-foto', name: 'Melhorar foto', title: 'Melhorar foto e aumentar a resolução com IA', description: 'Deixe a foto maior e mais nítida (2x ou 4x).', category: 'fotos', kind: 'image', chip: 'FOTO → FOTO MAIOR', input: 'file', accept: IMG, weight: 'pesado', engineMB: 36, ai: true, phase: 4, synonyms: ['aumentar resolucao', 'foto nitida', 'foto embacada', 'upscale', 'melhorar qualidade', 'foto antiga', 'hd'] }),
 
   // 7. Áudio
