@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://tool4all.pedrolguedes16.workers.dev',
+  site: 'https://tool4all.arquivolivre.workers.dev',
   base: '/',
   trailingSlash: 'ignore',
   build: { format: 'directory' },

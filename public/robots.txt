@@ -3,4 +3,4 @@ Allow: /
 Disallow: /teste-isolamento/
 Disallow: /teste-modelo/
 
-Sitemap: https://tool4all.pedrolguedes16.workers.dev/sitemap.xml
+Sitemap: https://tool4all.arquivolivre.workers.dev/sitemap.xml
