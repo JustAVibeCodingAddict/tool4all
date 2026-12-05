@@ -149,8 +149,16 @@ test('gravador de voz: grava, para, ouve e baixa', async ({ page }) => {
   await expect(page.locator('audio[data-ouvir]')).toBeVisible();
   await expect(page.locator('[data-baixar]')).toBeFocused();
   const { nome, bytes } = await baixar(page, /Baixar gravacao\./);
-  expect(nome).toMatch(/^gravacao\.(webm|m4a|ogg)$/);
+  expect(nome).toBe('gravacao.mp3');
   expect(bytes.length).toBeGreaterThan(1000);
+  // Duração de verdade (≈2,5 s) e dá para avançar: era o defeito do WebM sem duração.
+  const dur = await page.locator('audio[data-ouvir]').evaluate(async (a: HTMLAudioElement) => {
+    await new Promise((r) => (a.readyState >= 1 ? r(0) : a.addEventListener('loadedmetadata', () => r(0), { once: true })));
+    return { d: a.duration, seekable: a.seekable.length > 0 && a.seekable.end(0) > 1 };
+  });
+  expect(dur.d).toBeGreaterThan(1.5);
+  expect(dur.d).toBeLessThan(10);
+  expect(dur.seekable).toBe(true);
 });
 
 test('gravar tela: grava a tela falsa e baixa um vídeo', async ({ page }) => {
