@@ -1,5 +1,4 @@
 import { gravar } from '../lib/audio-gravar';
-import { decode, encode } from '../lib/audio-core';
 
 /** Pede o microfone e grava até `input.parar` disparar. Chame só depois de um clique da pessoa. */
 export async function run(input: File[] | Record<string, unknown>, _o: Record<string, unknown>, onProgress: (f: number, l: string) => void) {
@@ -15,7 +14,14 @@ export async function run(input: File[] | Record<string, unknown>, _o: Record<st
   // O que o navegador grava (WebM no Android, MP4 no iPhone) vem sem a duração: o celular mostra horas, não deixa avançar e o iPhone trata como vídeo. MP3 toca em qualquer aparelho.
   onProgress(0.9, 'Preparando o arquivo… se a gravação for longa, pode levar alguns minutos.');
   try {
-    return [{ name: 'gravacao.mp3', blob: await encode(await decode(new File([blob], `gravacao.${ext}`, { type: blob.type })), 'mp3') }];
+    // Converte em fluxo (aos pedaços): uma gravação de horas nunca fica inteira aberta na memória.
+    const mb = await import('mediabunny');
+    if (!(await mb.canEncodeAudio('mp3'))) (await import('@mediabunny/mp3-encoder')).registerMp3Encoder();
+    const output = new mb.Output({ format: new mb.Mp3OutputFormat(), target: new mb.BufferTarget() });
+    const conversion = await mb.Conversion.init({ input: new mb.Input({ source: new mb.BlobSource(blob), formats: mb.ALL_FORMATS }), output });
+    if (!conversion.isValid) throw new Error('sem áudio');
+    await conversion.execute();
+    return [{ name: 'gravacao.mp3', blob: new Blob([(output.target as InstanceType<typeof mb.BufferTarget>).buffer!], { type: 'audio/mpeg' }) }];
   } catch {
     return [{ name: `gravacao.${ext}`, blob }]; // shortcut: sem conversão o arquivo sai no formato original; arrumar se aparecer aparelho que não gera MP3.
   }
