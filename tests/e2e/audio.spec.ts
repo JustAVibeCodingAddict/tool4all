@@ -161,6 +161,23 @@ test('gravador de voz: grava, para, ouve e baixa', async ({ page }) => {
   expect(dur.seekable).toBe(true);
 });
 
+test('gravador de voz: sem o leitor de áudio novo (iPhone antigo) ainda sai MP3 com duração', async ({ page }) => {
+  await page.addInitScript(() => { delete (window as unknown as { AudioDecoder?: unknown }).AudioDecoder; });
+  await page.goto('/gravador-voz/');
+  await page.getByRole('button', { name: 'Começar a gravar' }).click();
+  await expect(page.locator('[aria-live]').filter({ hasText: /Gravando/ })).toBeVisible();
+  await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: 'Parar' }).click();
+  const { nome } = await baixar(page, /Baixar gravacao\./);
+  expect(nome).toBe('gravacao.mp3');
+  const d = await page.locator('audio[data-ouvir]').evaluate(async (a: HTMLAudioElement) => {
+    await new Promise((r) => (a.readyState >= 1 ? r(0) : a.addEventListener('loadedmetadata', () => r(0), { once: true })));
+    return a.duration;
+  });
+  expect(d).toBeGreaterThan(1.5);
+  expect(d).toBeLessThan(10);
+});
+
 test('gravar tela: grava a tela falsa e baixa um vídeo', async ({ page }) => {
   await page.goto('/gravar-tela/');
   await page.getByRole('button', { name: 'Começar' }).click();
