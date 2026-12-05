@@ -13,7 +13,7 @@ export async function run(input: File[] | Record<string, unknown>, _o: Record<st
   }
   const { blob, ext } = await gravar(stream, parar, ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'], (s) => onProgress(0, `Gravando… ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`));
   // O que o navegador grava (WebM no Android, MP4 no iPhone) vem sem a duração: o celular mostra horas, não deixa avançar e o iPhone trata como vídeo. MP3 toca em qualquer aparelho.
-  onProgress(0.9, 'Preparando o arquivo…');
+  onProgress(0.9, 'Preparando o arquivo… se a gravação for longa, pode levar alguns minutos.');
   try {
     return [{ name: 'gravacao.mp3', blob: await encode(await decode(new File([blob], `gravacao.${ext}`, { type: blob.type })), 'mp3') }];
   } catch {

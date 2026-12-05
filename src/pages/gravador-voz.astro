@@ -32,7 +32,7 @@ import { toolById } from '../data/tools';
     try {
       const { run } = (await mods['../tools/gravador-voz.ts']()) as { run: Function };
       parar.focus();
-      const [saida] = await run({ parar: ctrl.signal }, {}, (_f: number, l: string) => { estado.textContent = l; });
+      const [saida] = await run({ parar: ctrl.signal }, {}, (f: number, l: string) => { estado.textContent = l; if (f >= 0.9) parar.hidden = true; });
       URL.revokeObjectURL(url); url = URL.createObjectURL(saida.blob);
       q<HTMLAudioElement>('[data-ouvir]').src = url;
       const a = q<HTMLAnchorElement>('[data-baixar]');
