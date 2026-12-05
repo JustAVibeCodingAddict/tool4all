@@ -25,8 +25,8 @@ export async function run(input: File[] | Record<string, unknown>, _o: Record<st
     await conversion.execute();
     return [{ name: 'gravacao.mp3', blob: new Blob([(output.target as InstanceType<typeof mb.BufferTarget>).buffer!], { type: 'audio/mpeg' }) }];
   } catch { /* aparelho sem o leitor de áudio novo (ex.: iPhone antigo): tenta o jeito antigo */ }
-  // Jeito antigo abre a gravação inteira na memória: só para gravações de até 20 min, para não derrubar a aba.
-  if (segundos <= 20 * 60) {
+  // Jeito antigo abre a gravação inteira na memória: só para gravações de até 10 min, para não derrubar a aba.
+  if (segundos <= 10 * 60) {
     try {
       return [{ name: 'gravacao.mp3', blob: await encode(await decode(new File([blob], `gravacao.${ext}`, { type: blob.type })), 'mp3') }];
     } catch { /* entrega o original */ }
